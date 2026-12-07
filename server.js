@@ -124,12 +124,16 @@ app.use((req, res, next) => {
 // from them. Adding a new third-party script, font or embed means adding it here.
 const CSP = [
     "default-src 'self'",
-    "script-src 'self' 'unsafe-inline'",
+    // utt.impactcdn.com: Impact affiliate tracking (site verification, link rewriting, impressions)
+    "script-src 'self' 'unsafe-inline' https://utt.impactcdn.com",
     "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
     "font-src https://fonts.gstatic.com",
     "img-src 'self' data: https:",
     "frame-src https://www.youtube-nocookie.com",
-    "connect-src 'self'",
+    // https: because Impact's tracker reports to brand-specific tracking hosts
+    // that aren't knowable in advance; inline scripts are already allowed, so a
+    // narrower list here protected little.
+    "connect-src 'self' https:",
     "object-src 'none'",
     "base-uri 'self'",
     "form-action 'self'",
