@@ -356,7 +356,11 @@ ${all.map((x, n) => card(x, '', n < 2)).join('\n')}
     const impulse = all.filter(x => Number(x.d.price) <= 50 && Number(x.d.off) >= 35 && (perCat[x.id] = (perCat[x.id] || 0) + 1) <= 2);
     const top = impulse.concat(all.filter(x => !impulse.includes(x))).slice(0, 6);
     // Second home rack, "Insane Discounts": the deepest percent off among the rest (owner, Dec 18).
-    const steep = all.filter(x => !top.includes(x)).sort((a, b) => Number(b.d.off) - Number(a.d.off) || a.num - b.num).slice(0, 8);
+    const perBrand = {};
+    const brand = x => String(x.d.name || '').split(/[\s-]+/)[0].toLowerCase();
+    // At most two from one brand, so the row isn't all Blink cameras.
+    const steep = all.filter(x => !top.includes(x)).sort((a, b) => Number(b.d.off) - Number(a.d.off) || a.num - b.num)
+        .filter(x => (perBrand[brand(x)] = (perBrand[brand(x)] || 0) + 1) <= 2).slice(0, 12);
     if (opts && opts.topOnly) return { cards: top.map((x, n) => card(x, ' feat', n < 2)).join('\n'), steep: steep.map(x => card(x, ' feat')).join('\n'), total: String(total), asOf };
     return fillDealsPage({
         CAT_OPTIONS: catOptions, DEALS: grid,

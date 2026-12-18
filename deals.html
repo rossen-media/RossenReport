@@ -237,6 +237,7 @@ html:has(.sheet[open]) { overflow: hidden; }
 /* ── category chips (app): white pills with a 3D icon, the selected one solid navy ── */
 .cats-bar ul { display: flex; gap: 10px; margin: 14px 0 0; padding: 2px 0 6px; list-style: none; overflow-x: auto; scrollbar-width: none; }
 .cats-bar ul::-webkit-scrollbar { display: none; }
+.cats-bar li { flex: none; }
 .cchip { display: inline-flex; align-items: center; gap: 8px; min-height: 48px; padding: 0 18px 0 10px; border: 0; border-radius: var(--radius-pill); background: var(--card); color: var(--ink); font: 700 1rem var(--font-sans); white-space: nowrap; box-shadow: var(--shadow-card); cursor: pointer; }
 .cchip[data-cat="all"] { padding: 0 20px; }
 .cchip img { width: 32px; height: 32px; border-radius: 50%; }

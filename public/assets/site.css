@@ -166,29 +166,46 @@ main:focus { outline: none; }
    Big Shoulders, a green "% off" pill, the store in blue. Shared by the home rack and /deals; the
    html body prefix outranks each page's own card rules. ── */
 :root { --tint: 0%; }
-html body .deal a { border-radius: var(--radius-card); padding: 12px; }
-html body .deal .deal-pic { order: 1; background: var(--card); }
-html body .deal .deal-pic img { mix-blend-mode: normal; }
+/* the card: one big link, lifts and gets a blue ring on hover; same rules on every page */
+html body .deal a { position: relative; display: flex; flex-direction: column; height: 100%; padding: 12px; border-radius: var(--radius-card); background: var(--card); box-shadow: 0 1px 2px #0a2c6b14, 0 6px 16px #0a2c6b0f; text-decoration: none; transition: transform .18s ease-out, box-shadow .18s ease-out; }
+html body .deal a:hover { transform: translateY(-3px); box-shadow: 0 0 0 2px var(--brand-blue), 0 14px 28px #0a2c6b24; }
+html body .deal a:hover .deal-name { text-decoration: none; }
+html body .deal a:focus-visible { outline: 3px solid var(--brand-blue); outline-offset: 3px; }
+@media (prefers-reduced-motion: reduce) { html body .deal a, html body .deal a:hover { transition: none; transform: none; } }
+/* photo: a fixed square on white, product centered */
+html body .deal .deal-pic { order: 1; position: relative; display: grid; place-items: center; aspect-ratio: 1; width: 100%; height: auto; padding: 8%; border-radius: 14px; background: var(--card); overflow: hidden; }
+html body .deal .deal-pic img { position: static; width: 100%; height: 100%; max-height: none; object-fit: contain; mix-blend-mode: normal; }
 html body .deal .save { display: none; }
+/* price row: yellow tag, green % off, then was */
 html body .deal .deal-price { order: 2; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; margin-top: 10px; }
-html body .deal .deal-price .now { position: relative; display: inline-flex; align-items: center; padding: 2px 12px 0 22px; border-radius: 10px; background: var(--brand-yellow); color: var(--brand-navy); font: 800 1.625rem/1.15 var(--font-display); letter-spacing: .01em; transform: rotate(-2deg); box-shadow: 0 2px 0 #0a2c6b26; }
+html body .deal .deal-price .now { position: relative; flex: none; width: auto; display: inline-flex; align-items: center; padding: 2px 12px 0 22px; border-radius: 10px; background: var(--brand-yellow); color: var(--brand-navy); font: 800 1.625rem/1.15 var(--font-display); letter-spacing: .01em; transform: rotate(-2deg); }
 html body .deal .deal-price .now::before { content: ""; position: absolute; left: 8px; top: 50%; width: 7px; height: 7px; margin-top: -3.5px; border-radius: 50%; background: var(--card); }
-html body .deal .deal-price .off { position: static; padding: 3px 10px; border-radius: var(--radius-pill); background: var(--save-green); color: var(--card); font-size: .875rem; font-weight: 800; }
+html body .deal .deal-price .off { position: static; padding: 3px 10px; border-radius: var(--radius-pill); background: var(--save-green); color: var(--card); font-size: .875rem; font-weight: 800; white-space: nowrap; }
 html body .deal .deal-price .was { flex-basis: 100%; font-size: .8125rem; color: var(--subtext); text-decoration: line-through; }
 html body .deal .deal-price .was::after { content: none; }
-html body .deal .deal-name { order: 3; margin-top: 8px; font-weight: 600; color: var(--ink); }
-html body .deal .deal-tags { order: 4; }
+html body .deal .deal-name { order: 3; min-height: 2.6em; margin-top: 6px; font-weight: 600; font-size: .9375rem; line-height: 1.3; color: var(--ink); }
+html body .deal .deal-tags { order: 4; min-height: 1.4em; margin-top: 4px; font-size: .8125rem; }
 html body .deal .pick { color: var(--brand-navy); }
-html body .deal .deal-store { order: 9; justify-content: flex-start; min-height: 0; margin-top: 6px; padding: 0; background: none; color: var(--brand-blue); font-weight: 800; letter-spacing: .02em; }
-html body .deal a:hover .deal-store { background: none; color: var(--brand-navy); text-decoration: underline; text-underline-offset: 3px; }
-html body .deal .deal-meta { order: 10; padding-top: 2px; }
+/* the store button: full width, 44px tall, fills blue on hover */
+html body .deal .deal-store { order: 9; position: static; display: flex; align-items: center; justify-content: center; gap: 6px; width: 100%; height: auto; min-height: 44px; margin: auto 0 0; padding: 0 12px; clip: auto; overflow: visible; border-radius: 12px; background: #2458c614; color: var(--brand-blue); font-size: .9375rem; font-weight: 800; letter-spacing: .01em; white-space: nowrap; text-decoration: none; transition: background .15s, color .15s; }
+html body .deal .deal-store::after { content: "→"; content: "→" / ""; font-weight: 800; }
+html body .deal a:hover .deal-store { background: var(--brand-blue); color: var(--card); text-decoration: none; }
+html body .deal .deal-meta { order: 10; padding-top: 6px; text-align: center; }
+html body .deal .deal-tags { margin-bottom: 10px; }
 @media (max-width: 640px) {
-    html body .deal a { padding: 8px; border-radius: 14px; }
-    html body .deal .deal-price { margin-top: 6px; }
-    html body .deal .deal-price .now { padding: 1px 8px 0 16px; font-size: 1.25rem; border-radius: 8px; }
-    html body .deal .deal-price .now::before { left: 6px; width: 5px; height: 5px; margin-top: -2.5px; }
-    html body .deal .deal-price .off { position: absolute; left: 8px; top: 8px; padding: 2px 7px; font-size: .75rem; }
+    html body .deal a { padding: 8px; border-radius: 16px; }
+    html body .deal .deal-pic { aspect-ratio: 1; height: auto; padding: 34px 6px 4px; border-radius: 10px; }
+    html body .deal .deal-price { margin-top: 8px; }
+    html body .deal .deal-price .now { padding: 1px 9px 0 18px; font-size: 1.375rem; border-radius: 8px; }
+    html body .deal .deal-price .now::before { left: 6px; width: 6px; height: 6px; margin-top: -3px; }
+    html body .deal .deal-price .off { position: absolute; left: 14px; top: 14px; padding: 2px 8px; font-size: .75rem; }
     html body .deal .deal-price .was { display: none; }
+    html body .deal .deal-name { font-size: .875rem; }
+    html body .deal .deal-tags { margin-bottom: 8px; font-size: .75rem; }
+    html body .deal .deal-store { min-height: 44px; font-size: .875rem; }
+    html body .deal .deal-meta .asof { font-size: .6875rem; }
+    /* two across on phones: bigger cards, bigger tap targets */
+    html body #grid.list { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 10px !important; }
 }
 
 /* ── HEADLINES (app): Title Case Big Shoulders with a slanted yellow highlighter swipe ── */

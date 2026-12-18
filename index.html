@@ -557,7 +557,6 @@ p { text-wrap: pretty; }
 .home-deals .asof-day { display: none; }
 /* laptops: five across, so the cards keep room beside the alerts box */
 @media (min-width: 1101px) and (max-width: 1360px) {
-    .home-deals .list { grid-template-columns: repeat(5, minmax(0, 1fr)); }
     .home-deals .feat:nth-child(6) { display: none; }
 }
 /* short laptop screens: a shorter hero, so a full row of deals shows before any scrolling */
@@ -591,7 +590,7 @@ p { text-wrap: pretty; }
     .hd-head .go { display: none; }
     .hd-asof { flex-basis: 100%; font-size: .8125rem; }
     .home-deals { margin-bottom: var(--space-l); }
-    .home-deals .list { grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-flow: row; grid-auto-columns: auto; overflow: visible; padding: 0; margin: 0; gap: 6px; }
+    .home-deals .list { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-flow: row; grid-auto-columns: auto; overflow: visible; padding: 0; margin: 0; gap: 10px; }
     .home-deals .deal a { position: relative; padding: 6px; border-radius: 12px; }
     .home-deals .deal-pic { height: 96px; border-radius: 8px; }
     .home-deals .deal-pic img { top: 4px; left: 4px; width: calc(100% - 8px); height: calc(100% - 8px); }
@@ -729,6 +728,13 @@ p { text-wrap: pretty; }
 
 /* the rest of the page's section titles: Big Shoulders like the app */
 .page-home .section h2.head-xl, .page-home .alerts-top h2, .page-home .compact h2 { font-family: var(--font-display) !important; font-weight: 800 !important; font-size: clamp(2rem, 3.4vw, 2.75rem) !important; line-height: 1 !important; letter-spacing: .005em !important; }
+
+/* Insane Discounts: round arrow buttons scroll the row a page at a time (desktop) */
+.row-ctl { display: flex; align-items: center; gap: 8px; }
+.row-btn { display: grid; place-items: center; width: 44px; height: 44px; border: 0; border-radius: 50%; background: var(--card); color: var(--brand-navy); font: 800 1.75rem/1 var(--font-sans); box-shadow: 0 1px 2px #0a2c6b1f, 0 4px 12px #0a2c6b14; cursor: pointer; }
+.row-btn:hover { background: var(--brand-blue); color: var(--card); }
+.row-btn:disabled { opacity: .35; cursor: default; background: var(--card); color: var(--brand-navy); }
+@media (max-width: 640px) { .row-btn { display: none; } }
 </style>
 </head>
 <body class="page-home <!--BODY_CLASS-->">
@@ -784,8 +790,8 @@ p { text-wrap: pretty; }
         </div>
         </div>
         <div class="steep home-deals">
-            <div class="hd-head"><div><h2 class="swipe" id="steepTitle">Insane Discounts</h2><p class="subline">The deepest price cuts on the list.</p></div><a class="see-all" href="/deals?sort=off">See all<svg class="ico" aria-hidden="true" focusable="false"><use href="/assets/icons.svg#arrow"/></svg></a></div>
-            <ul class="list feat-list steep-list" aria-labelledby="steepTitle">
+            <div class="hd-head"><div><h2 class="swipe" id="steepTitle">Insane Discounts</h2><p class="subline">The deepest price cuts on the list.</p></div><div class="row-ctl"><a class="see-all" href="/deals?sort=off">See all<svg class="ico" aria-hidden="true" focusable="false"><use href="/assets/icons.svg#arrow"/></svg></a><button type="button" class="row-btn" data-dir="-1" aria-controls="steepList" aria-label="Previous deals">‹</button><button type="button" class="row-btn" data-dir="1" aria-controls="steepList" aria-label="More deals">›</button></div></div>
+            <ul class="list feat-list steep-list" id="steepList" aria-labelledby="steepTitle">
 <!--HOME_STEEP-->
             </ul>
         </div>
@@ -850,6 +856,23 @@ function setStatus(node, msg) {
         .catch(function () { /* static storefronts stay */ });
 })();
 
+
+// ── INSANE DISCOUNTS arrows ──
+(function () {
+    var list = document.getElementById('steepList');
+    if (!list) return;
+    var btns = document.querySelectorAll('.row-btn');
+    function sync() {
+        btns[0].disabled = list.scrollLeft < 4;
+        btns[1].disabled = list.scrollLeft + list.clientWidth > list.scrollWidth - 4;
+    }
+    Array.prototype.forEach.call(btns, function (b) {
+        b.addEventListener('click', function () { list.scrollBy({ left: Number(b.dataset.dir) * list.clientWidth * 0.9, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); });
+    });
+    list.addEventListener('scroll', sync, { passive: true });
+    window.addEventListener('resize', sync);
+    sync();
+})();
 </script>
 <script defer src="jeff/jeff-puppet.js" data-art="jeff/"></script>
 </body>
