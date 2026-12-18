@@ -113,12 +113,17 @@ app.use((req, res, next) => {
     res.setHeader = (name, value) => setHeader(name, String(name).toLowerCase() === 'cache-control' ? 'private, no-store' : value);
     res.setHeader('Cache-Control', 'private, no-store');
     res.setHeader('X-Robots-Tag', 'noindex, nofollow');
-    const [scheme, encoded] = (req.headers.authorization || '').split(' ');
-    const given = scheme === 'Basic' && encoded ? Buffer.from(encoded, 'base64').toString().split(':').slice(1).join(':') : '';
-    const a = crypto.createHash('sha256').update(given).digest();
-    const b = crypto.createHash('sha256').update(SITE_PASSWORD).digest();
-    if (crypto.timingSafeEqual(a, b)) return next();
-    res.status(401).set('WWW-Authenticate', 'Basic realm="Rossen Reports preview", charset="UTF-8"').type('text/plain').send('This site is private for now.');
+    // The team gets in through a private link (?preview=<SITE_PASSWORD>), which leaves a
+    // year-long cookie. Everyone else sees a plain "coming soon" page: no password box.
+    const want = crypto.createHash('sha256').update(SITE_PASSWORD).digest('hex');
+    const same = v => { const x = Buffer.from(String(v || '')), y = Buffer.from(want); return x.length === y.length && crypto.timingSafeEqual(x, y); };
+    const cookie = (/(?:^|;\s*)rr_preview=([a-f0-9]{64})/.exec(req.headers.cookie || '') || [])[1];
+    if (same(cookie)) return next();
+    if (typeof req.query.preview === 'string' && same(crypto.createHash('sha256').update(req.query.preview).digest('hex'))) {
+        res.setHeader('Set-Cookie', `rr_preview=${want}; Path=/; Max-Age=31536000; HttpOnly; Secure; SameSite=Lax`);
+        return res.redirect(302, req.path);
+    }
+    res.status(503).type('html').send('<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex"><title>Rossen Reports</title></head><body style="margin:0;min-height:100vh;display:grid;place-items:center;background:#2458c6;color:#fff;font:700 1.25rem/1.4 system-ui,sans-serif;text-align:center;padding:24px"><div><p style="font-size:2rem;margin:0 0 8px">Rossen Reports</p><p style="margin:0;font-weight:500">Coming soon.</p></div></body></html>');
 });
 
 // ── CDN CACHING ──
