@@ -110,7 +110,7 @@
             var ext = !(s.upc || s.asin);
             return '<li class="card"><article class="card-in">' +
                 '<div class="card-pic">' + (s.image ? '<img src="' + esc(s.image) + '" alt="" loading="lazy" referrerpolicy="no-referrer">' : '<span class="nopic">' + icon('tag') + '</span>') + '</div>' +
-                '<h3 class="card-t"><a class="card-link" href="' + esc(href) + '"' + (ext ? ' target="_blank" rel="sponsored noopener"' : '') + '>' + esc(s.title) + '</a></h3>' +
+                '<h3 class="card-t"><a class="card-link" href="' + esc(href) + '"' + (ext ? ' target="_blank" rel="sponsored noopener"' : '') + '>' + esc(s.title) + (ext ? '<span class="sr-only"> (opens in a new tab)</span>' : '') + '</a></h3>' +
                 '<p class="card-price"><span class="tag">' + money(s.price) + '</span></p>' +
                 '<p class="card-meta"><span class="card-store">' + esc(s.store) + '</span></p>' +
                 '<a class="card-buy" href="' + esc(s.url) + '" target="_blank" rel="sponsored noopener">Get deal<span class="sr-only"> on ' + esc(s.title) + ' at ' + esc(s.store) + ' (opens in a new tab)</span>' + icon('out') + '</a>' +

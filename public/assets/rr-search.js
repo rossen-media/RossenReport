@@ -16,7 +16,7 @@
             var off = s.was ? Math.round((1 - s.price / s.was) * 100) : 0;
             return '<li class="card enter" style="animation-delay:' + Math.min(i, 12) * 30 + 'ms"><article class="card-in">' +
                 '<div class="card-pic">' + (s.image ? '<img src="' + esc(s.image) + '" alt="" loading="lazy" referrerpolicy="no-referrer">' : '<span class="nopic">' + icon('tag') + '</span>') + (off >= 5 ? '<span class="off">-' + off + '%</span>' : '') + '</div>' +
-                '<h3 class="card-t"><a class="card-link" href="' + esc(href) + '"' + (ext ? ' target="_blank" rel="sponsored noopener"' : '') + '>' + esc(s.title) + '</a></h3>' +
+                '<h3 class="card-t"><a class="card-link" href="' + esc(href) + '"' + (ext ? ' target="_blank" rel="sponsored noopener"' : '') + '>' + esc(s.title) + (ext ? '<span class="sr-only"> (opens in a new tab)</span>' : '') + '</a></h3>' +
                 '<p class="card-price"><span class="tag">' + money(s.price) + '</span>' + (s.was ? ' <s class="was"><span class="sr-only">was </span>' + money(s.was) + '</s>' : '') + '</p>' +
                 '<p class="card-badges">' + (s.stores > 1 ? '<span class="chip chip-low">' + icon('check') + 'Lowest of ' + s.stores + ' stores</span>' : '') + (s.bestSeller ? '<span class="chip chip-top">#' + s.bestSeller.rank + ' best seller</span>' : '') + '</p>' +
                 '<p class="card-meta"><span class="card-store">' + esc(s.store) + '</span><span class="live">Live price</span></p>' +
