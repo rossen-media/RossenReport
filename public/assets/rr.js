@@ -84,17 +84,25 @@
         if (h >= 1) return 'Ends in ' + h + 'h ' + m + 'm';
         return 'Ends in ' + Math.max(1, m) + 'm';
     }
-    // Ending Soon tile: a live clock to the next sale that ends.
-    function clock() {
-        $$('[data-to]').forEach(function (el) {
-            var ms = Date.parse(el.getAttribute('data-to')) - Date.now();
-            if (!(ms > 0)) { el.textContent = 'Ending soon'; return; }
-            var h = Math.floor(ms / 3600000), m = Math.floor(ms / 60000) % 60, sec = Math.floor(ms / 1000) % 60;
-            var two = function (n) { return (n < 10 ? '0' : '') + n; };
-            el.textContent = 'Ends in ' + (h >= 48 ? Math.floor(h / 24) + 'd ' + two(h % 24) + 'h' : two(h) + ':' + two(m) + ':' + two(sec));
+    // Promo tiles: step each tile's product-swap frames, staggered so the tiles
+    // don't all change at once. Paused for reduced motion and while hidden.
+    (function () {
+        var tiles = $$('.tile').filter(function (t) { return t.querySelectorAll('.tile-bg').length > 1; });
+        if (!tiles.length || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+        tiles.forEach(function (t, i) {
+            setTimeout(function () {
+                setInterval(function () {
+                    if (document.hidden) return;
+                    var f = t.querySelectorAll('.tile-bg'), n = 0;
+                    for (var k = 0; k < f.length; k++) if (f[k].classList.contains('on')) n = k;
+                    f[n].classList.remove('on');
+                    var next = f[(n + 1) % f.length];
+                    if (next.loading === 'lazy') next.loading = 'eager';
+                    next.classList.add('on');
+                }, 2800);
+            }, 900 + i * 450);
         });
-    }
-    if (document.querySelector('[data-to]')) { clock(); setInterval(clock, 1000); }
+    })();
     function tick() { $$('[data-ends] > span:last-child').forEach(function (s) { var p = s.parentNode; if (p.hasAttribute('data-ends')) s.textContent = endsIn(p.getAttribute('data-ends')); }); }
     tick(); setInterval(tick, 30000);
 
