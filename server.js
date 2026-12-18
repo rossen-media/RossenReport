@@ -107,7 +107,7 @@ const wrap = fn => (req, res, next) => Promise.resolve(fn(req, res, next)).catch
 // engines. Remove the env var in Vercel and redeploy to open the site.
 const SITE_PASSWORD = process.env.SITE_PASSWORD || '';
 app.use((req, res, next) => {
-    if (!SITE_PASSWORD || req.path.startsWith('/api/cron/')) return next();
+    if (!SITE_PASSWORD || req.path === '/api/cron/amazon-deals') return next();
     // Force private, uncached responses for everything behind the gate.
     const setHeader = res.setHeader.bind(res);
     res.setHeader = (name, value) => setHeader(name, String(name).toLowerCase() === 'cache-control' ? 'private, no-store' : value);
