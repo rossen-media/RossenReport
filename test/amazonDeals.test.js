@@ -2,7 +2,6 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const fixture = require('./fixtures/searchItems.json');
 const amazon = require('../lib/amazonDeals');
-const { renderDealsPage } = require('../server');
 
 const items = fixture.searchResult.items;
 const HOUR = 60 * 60 * 1000;
@@ -177,71 +176,32 @@ function freshDoc() {
     return { fetchedAt: '2026-12-01T20:05:00.000Z', categories: amazon.buildDealList([{ name: 'TVs & home theater', items }]) };
 }
 
-test('cards carry the sponsored rel, time stamp and escaped names', () => {
-    const html = renderDealsPage(freshDoc());
-    const cards = html.match(/<li class="deal[^]*?<\/li>/g);
-    assert.equal(cards.length, 3);         // one grid, every deal once
+// The saved list now reaches pages through lib/catalog (fallback) and lib/views.
+const catalog = require('../lib/catalog');
+const views = require('../lib/views');
+
+test('saved list renders as cards with the sponsored rel and escaped names', () => {
+    const deals = catalog.fromAmazonList(freshDoc());
+    assert.equal(deals.length, 3);
+    const html = deals.map(d => views.card(d)).join('');
+    const cards = html.match(/<li class="card"[^]*?<\/li>/g);
+    assert.equal(cards.length, 3);
     for (const c of cards) {
-        assert.match(c, /rel="sponsored noopener"/);
-        assert.doesNotMatch(c, /noreferrer/);
-        assert.match(c, /<span class="deal-price">.*<span class="now">\$[\d.,]+<\/span>/);
-        assert.match(c, /<span class="deal-meta"><span class="asof">as of 3:05 PM ET<span class="asof-day">, Dec 1<\/span><\/span><\/span>/);
-        assert.match(c, /data-num="\d+" data-asin="\w+" data-price="[\d.]+" data-off="\d+" data-saved="\d+" data-store="Amazon"/);
-        for (const [, href] of c.matchAll(/href="([^"]+)"/g)) {
-            assert.ok(href.startsWith('https://www.amazon.com/') || href.startsWith('/assets/icons.svg#'), href);
-        }
+        assert.match(c, /class="card-buy" href="https:\/\/www\.amazon\.com\/[^"]*" target="_blank" rel="sponsored noopener"/);
         for (const [, src] of c.matchAll(/<img src="([^"]+)"/g)) assert.match(src, /^https:\/\/m\.media-amazon\.com\//);
     }
     assert.match(html, /Big &lt;TV&gt; &amp; &quot;Sound&quot; 65&quot; 4K/);
     assert.doesNotMatch(html, /<TV>/);
-    assert.match(html, /<use href="\/assets\/icons\.svg#star"\/>/);
-    for (const c of cards) assert.doesNotMatch(c, /[★♥]/);
-    assert.match(html, /Prices and availability are accurate as of 3:05 PM ET, Dec 1 and are subject to change/);
-});
-
-test('the grid and the home rack follow the site-wide rank when the list has one', () => {
-    const doc = freshDoc();
-    const deals = doc.categories[0].deals;
-    deals.forEach((d, i) => { d.rank = deals.length - i; d.price = 100; });      // reverse the saved order; nothing cheap
-    const want = deals.slice().sort((a, b) => a.rank - b.rank).map(d => d.asin);
-    const order = h => [...h.matchAll(/data-num="(\d+)" data-asin="(\w+)"/g)].map(m => [Number(m[1]), m[2]]);
-    const grid = order(renderDealsPage(doc));
-    assert.deepEqual(grid.map(x => x[1]), want);
-    assert.deepEqual(grid.map(x => x[0]), want.map((_, i) => i + 1));
-    assert.deepEqual(order(renderDealsPage(doc, { topOnly: true }).cards).map(x => x[1]), want.slice(0, 6));
-});
-
-test('the home rack leads with cheap, deeply discounted deals, two per category at most', () => {
-    const doc = freshDoc();
-    const one = doc.categories[0].deals[0];
-    const deals = [1, 2, 3, 4, 5].map(i => Object.assign({}, one, { asin: 'B0TEST000' + i }));
-    doc.categories = [{ name: doc.categories[0].name, deals }];
-    deals.forEach((d, i) => { d.rank = i + 1; d.price = 100; d.off = 50; });
-    const cheap = deals.slice(-3);                       // the three worst-ranked are the impulse buys
-    cheap.forEach(d => { d.price = 19.99; });
-    const got = [...renderDealsPage(doc, { topOnly: true }).cards.matchAll(/data-asin="(\w+)"/g)].map(m => m[1]);
-    assert.deepEqual(got.slice(0, 2), cheap.slice(0, 2).map(d => d.asin));   // third is over the category cap
-    assert.equal(got[2], deals[0].asin);                                     // then the best overall
-    assert.equal(got.length, Math.min(6, deals.length));
 });
 
 test('a link that is not Amazon\'s never reaches the page', () => {
     const doc = freshDoc();
     doc.categories[0].deals[0].url = 'javascript:alert(1)';
-    const html = renderDealsPage(doc);
-    assert.doesNotMatch(html, /javascript:/);
+    const deals = catalog.fromAmazonList(doc);
+    assert.equal(deals.length, 2);
+    assert.doesNotMatch(deals.map(d => views.card(d)).join(''), /javascript:/);
 });
 
-test('fallback page has no prices, no product images, and links to the storefront', () => {
-    const html = renderDealsPage(null);
-    assert.doesNotMatch(html, /class="deal-price"|class="now"|<img[^>]+media-amazon/);
-    assert.doesNotMatch(html, /class="deal[ "]/);      // no cards at all
-    assert.match(html, /href="https:\/\/www\.amazon\.com\/shop\/jeffrossen" target="_blank" rel="sponsored noopener"/);
-    for (const c of amazon.CATEGORIES) assert.ok(html.includes(c.name.replace(/&/g, '&amp;')), c.name);
-    const home = renderDealsPage(null, { topOnly: true });
-    assert.doesNotMatch(home.cards, /\$\d|<img/);
-    assert.match(home.cards, /rel="sponsored noopener"/);
-});
 
 test('refresh: token once, throttled calls, backs off on 429, saves the time', async () => {
     Object.assign(process.env, { AMAZON_CREDENTIAL_ID: 'id', AMAZON_CREDENTIAL_SECRET: 's', AMAZON_PARTNER_TAG: 'test-20' });

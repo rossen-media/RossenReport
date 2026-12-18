@@ -1,0 +1,527 @@
+/* ==========================================================================
+   rr-anim.css: motion for the inline SVG illustrations in lib/anims.js.
+   Every SVG is `.anim.anim-<name>`. rr.js adds `.play` while it is on
+   screen; all motion lives under `.anim.play`. Without `.play` (and with
+   reduced motion) each drawing holds its resting pose.
+   Only transform, opacity and stroke-dashoffset are animated.
+   ========================================================================== */
+
+/* ---------- Sizing ---------- */
+.anim { display: block; width: 100%; height: 100%; overflow: visible; }
+
+/* ---------- Shared keyframes ---------- */
+@keyframes rr-spin { to { transform: rotate(360deg); } }
+
+@keyframes rr-streak {
+    0%   { transform: translateX(14px); opacity: 0; }
+    25%  { opacity: 1; }
+    100% { transform: translateX(-16px); opacity: 0; }
+}
+
+@keyframes rr-twinkle {
+    0%, 100% { transform: scale(1) rotate(0); opacity: 1; }
+    15%      { transform: scale(.2) rotate(45deg); opacity: .3; }
+    35%      { transform: scale(1.35) rotate(90deg); opacity: 1; }
+    50%      { transform: scale(1) rotate(90deg); }
+}
+
+/* ==========================================================================
+   BOX: lid pops open, deals fly out and drop back, box squashes.
+   ========================================================================== */
+.anim-box .lid { transform-box: fill-box; transform-origin: 100% 100%; }
+.anim-box .pops > g { transform-box: fill-box; transform-origin: 50% 100%; }
+.anim-box > rect { transform-box: fill-box; transform-origin: 50% 100%; }
+.anim-box .p1 { --dx: -14px; --r: -18deg; }
+.anim-box .p2 { --dx: 0px;   --r: 20deg; }
+.anim-box .p3 { --dx: 14px;  --r: 16deg; }
+
+.anim-box.play .lid      { animation: rr-box-lid 2.6s cubic-bezier(.3,1.4,.5,1) infinite; }
+.anim-box.play .pops > g { animation: rr-box-pop 2.6s ease-in-out infinite; }
+.anim-box.play .p2       { animation-delay: .1s; }
+.anim-box.play .p3       { animation-delay: .2s; }
+.anim-box.play > rect    { animation: rr-box-squash 2.6s ease-in-out infinite; }
+
+@keyframes rr-box-lid {
+    0%, 4%   { transform: none; }
+    14%      { transform: translateY(-18px) rotate(-26deg); }
+    20%, 52% { transform: translateY(-14px) rotate(-20deg); }
+    62%      { transform: none; }
+    66%      { transform: translateY(-3px); }
+    70%, 100%{ transform: none; }
+}
+@keyframes rr-box-pop {
+    0%, 12%  { transform: none; }
+    28%      { transform: translate(var(--dx), -46px) rotate(var(--r)) scale(1.15); }
+    40%      { transform: translate(var(--dx), -40px) rotate(var(--r)) scale(1.1); }
+    56%, 100%{ transform: none; }
+}
+@keyframes rr-box-squash {
+    0%, 100% { transform: none; }
+    6%       { transform: scale(1.05, .92); }
+    13%      { transform: scale(.98, 1.03); }
+    20%      { transform: none; }
+    62%      { transform: none; }
+    66%      { transform: scale(1.04, .94); }
+    72%      { transform: none; }
+}
+
+/* ==========================================================================
+   WATCH: hand ticks round in 12 steps, body jiggles each tick,
+   button clicks and tick lines flash once per lap.
+   ========================================================================== */
+.anim-watch .hand  { transform-box: fill-box; transform-origin: 50% 100%; }
+.anim-watch .sweep { transform-box: fill-box; transform-origin: 0% 100%; }
+.anim-watch .body  { transform-box: fill-box; transform-origin: 50% 60%; }
+.anim-watch .btn   { transform-box: fill-box; transform-origin: 50% 100%; }
+
+.anim-watch.play .hand,
+.anim-watch.play .sweep { animation: rr-spin 2.4s steps(12) infinite; }
+.anim-watch.play .body  { animation: rr-watch-jig .2s ease-out infinite; }
+.anim-watch.play .btn   { animation: rr-watch-btn 2.4s ease-in-out infinite; }
+.anim-watch.play .tk    { animation: rr-watch-tk 2.4s ease-out infinite; }
+
+@keyframes rr-watch-jig {
+    0%, 80%, 100% { transform: none; }
+    15%           { transform: rotate(1.6deg); }
+    45%           { transform: rotate(-.8deg); }
+}
+@keyframes rr-watch-btn {
+    0%, 12%, 100% { transform: none; }
+    4%            { transform: translateY(5px) scaleY(.7); }
+}
+@keyframes rr-watch-tk {
+    0%, 100% { opacity: 0; }
+    4%       { opacity: 1; }
+    24%      { opacity: 1; }
+    34%      { opacity: 0; }
+}
+
+/* ==========================================================================
+   SHOE: quick heel-to-toe stride, speed lines, dust puffs, shadow.
+   ========================================================================== */
+.anim-shoe .shoe { transform-box: fill-box; transform-origin: 50% 100%; }
+.anim-shoe .sh   { transform-box: fill-box; transform-origin: 50% 50%; }
+.anim-shoe .dust { transform-box: fill-box; transform-origin: 100% 100%; }
+
+.anim-shoe.play .shoe  { animation: rr-shoe-run .6s ease-in-out infinite; }
+.anim-shoe.play .sh    { animation: rr-shoe-sh .6s ease-in-out infinite; }
+.anim-shoe.play .lines { animation: rr-streak .6s linear infinite; }
+.anim-shoe.play .dust  { animation: rr-shoe-dust .6s ease-out infinite; }
+
+@keyframes rr-shoe-run {
+    0%, 100% { transform: rotate(-6deg); }
+    25%      { transform: translateY(-12px) rotate(0); }
+    50%      { transform: rotate(7deg); }
+    75%      { transform: translateY(-6px) rotate(0); }
+}
+@keyframes rr-shoe-sh {
+    0%, 50%, 100% { transform: none; }
+    25%           { transform: scale(.72); }
+    75%           { transform: scale(.86); }
+}
+@keyframes rr-shoe-dust {
+    0%   { transform: scale(.4); opacity: .35; }
+    100% { transform: translateX(-8px) scale(1.7); opacity: 0; }
+}
+
+/* ==========================================================================
+   CART: wheels spin, basket bounces, goods jiggle, speed lines.
+   ========================================================================== */
+.anim-cart .wh,
+.anim-cart .goods { transform-box: fill-box; transform-origin: 50% 50%; }
+.anim-cart .goods { transform-origin: 50% 100%; }
+.anim-cart .cartb { transform-box: fill-box; transform-origin: 50% 100%; }
+
+.anim-cart.play .wh    { animation: rr-spin .8s linear infinite; }
+.anim-cart.play .cartb { animation: rr-cart-bounce .4s ease-in-out infinite; }
+.anim-cart.play .goods { animation: rr-cart-goods .8s ease-in-out infinite; }
+.anim-cart.play .lines { animation: rr-streak .8s linear infinite; }
+
+@keyframes rr-cart-bounce {
+    0%, 100% { transform: none; }
+    50%      { transform: translateY(-3px) rotate(-1deg); }
+}
+@keyframes rr-cart-goods {
+    0%, 50%, 100% { transform: none; }
+    25%           { transform: translateY(-5px) rotate(-3deg); }
+    75%           { transform: translateY(-3px) rotate(2.5deg); }
+}
+
+/* ==========================================================================
+   CRASH: line draws down, arrowhead pops, price tag swings.
+   ========================================================================== */
+.anim-crash .head { transform-box: fill-box; transform-origin: 70% 70%; }
+.anim-crash .tag  { transform-box: fill-box; transform-origin: 71% 50%; }
+
+.anim-crash.play .graph {
+    stroke-dasharray: 100;
+    animation: rr-crash-draw 2.8s ease-in infinite;
+}
+.anim-crash.play .head { animation: rr-crash-head 2.8s ease-out infinite; }
+.anim-crash.play .tag  { animation: rr-crash-tag 2.8s ease-in-out infinite; }
+
+@keyframes rr-crash-draw {
+    0%       { stroke-dashoffset: 100; opacity: 1; }
+    40%, 86% { stroke-dashoffset: 0; opacity: 1; }
+    96%      { stroke-dashoffset: 0; opacity: 0; }
+    100%     { stroke-dashoffset: 100; opacity: 0; }
+}
+@keyframes rr-crash-head {
+    0%, 40% { transform: scale(0); opacity: 0; }
+    48%     { transform: scale(1.4); opacity: 1; }
+    56%, 86%{ transform: none; opacity: 1; }
+    96%     { opacity: 0; }
+    100%    { transform: scale(0); opacity: 0; }
+}
+@keyframes rr-crash-tag {
+    0%, 42%, 92%, 100% { transform: none; }
+    50%      { transform: rotate(16deg); }
+    60%      { transform: rotate(-11deg); }
+    70%      { transform: rotate(6deg); }
+    80%      { transform: rotate(-3deg); }
+}
+
+/* ==========================================================================
+   FIND: magnifier sweeps the tags, stops on the cheap one, spark twinkles.
+   ========================================================================== */
+.anim-find .spark { transform-box: fill-box; transform-origin: 50% 50%; }
+
+.anim-find.play .glass { animation: rr-find-glass 3s ease-in-out infinite; }
+.anim-find.play .spark { animation: rr-find-spark 3s ease-out infinite; }
+
+@keyframes rr-find-glass {
+    0%, 100% { transform: translateX(-14px); }
+    12%      { transform: translate(2px, -6px); }
+    24%      { transform: translateX(20px); }
+    28%      { transform: translate(20px, -3px); }
+    32%, 54% { transform: translateX(20px); }
+    68%      { transform: translate(44px, -5px); }
+    76%      { transform: translateX(46px); }
+}
+@keyframes rr-find-spark {
+    0%, 26%  { transform: scale(0); opacity: 0; }
+    34%      { transform: scale(1.5) rotate(60deg); opacity: 1; }
+    42%      { transform: scale(.9) rotate(90deg); opacity: 1; }
+    48%      { transform: scale(1.25) rotate(110deg); opacity: 1; }
+    58%      { transform: scale(0) rotate(180deg); opacity: 0; }
+    100%     { transform: scale(0); opacity: 0; }
+}
+
+/* ==========================================================================
+   TROPHY: cup hops, shine sweeps across, twinkles pop.
+   .shine carries its own clip-path, so any transform on it moves the clip
+   too. The clip shape (#tclip path) gets the exact inverse transform, which
+   keeps the clip pinned to the cup while the bar slides. The static
+   transform below replaces the SVG rotate attribute and parks the shine on
+   the cup for the resting pose.
+   ========================================================================== */
+.anim-trophy .cup { transform-box: fill-box; transform-origin: 50% 100%; }
+.anim-trophy .sh,
+.anim-trophy .tw1,
+.anim-trophy .tw2 { transform-box: fill-box; transform-origin: 50% 50%; }
+.anim-trophy .shine,
+.anim-trophy #tclip path { transform-box: view-box; transform-origin: 60px 50px; }
+.anim-trophy .shine      { transform: translateX(26px) rotate(20deg); }
+.anim-trophy #tclip path { transform: rotate(-20deg) translateX(-26px); }
+
+.anim-trophy.play .cup   { animation: rr-trophy-hop 2.4s ease-in-out infinite; }
+.anim-trophy.play .sh    { animation: rr-trophy-sh 2.4s ease-in-out infinite; }
+.anim-trophy.play .shine { animation: rr-trophy-shine 2.4s ease-in-out infinite; }
+.anim-trophy.play #tclip path { animation: rr-trophy-clip 2.4s ease-in-out infinite; }
+.anim-trophy.play .tw1   { animation: rr-twinkle 2.4s ease-in-out infinite .3s; }
+.anim-trophy.play .tw2   { animation: rr-twinkle 2.4s ease-in-out infinite .9s; }
+
+@keyframes rr-trophy-hop {
+    0%, 44%, 100% { transform: none; }
+    6%   { transform: scale(1.04, .94); }
+    18%  { transform: translateY(-12px) rotate(-3deg); }
+    28%  { transform: translateY(-12px) rotate(3deg); }
+    36%  { transform: scale(1.03, .96); }
+}
+@keyframes rr-trophy-sh {
+    0%, 44%, 100% { transform: none; }
+    18%, 28%      { transform: scale(.7); }
+}
+@keyframes rr-trophy-shine {
+    0%, 34%   { transform: translateX(0) rotate(20deg); }
+    64%, 100% { transform: translateX(72px) rotate(20deg); }
+}
+@keyframes rr-trophy-clip {
+    0%, 34%   { transform: rotate(-20deg) translateX(0); }
+    64%, 100% { transform: rotate(-20deg) translateX(-72px); }
+}
+
+/* ==========================================================================
+   TECH: phone buzzes in bursts, waves pulse, notification slides in,
+   badge pops.
+   ========================================================================== */
+.anim-tech .buzz  { transform-box: fill-box; transform-origin: 50% 50%; }
+.anim-tech .waves,
+.anim-tech .badge { transform-box: fill-box; transform-origin: 50% 50%; }
+
+.anim-tech.play .buzz  { animation: rr-tech-buzz 2.4s linear infinite; }
+.anim-tech.play .waves { animation: rr-tech-waves 2.4s ease-out infinite; }
+.anim-tech.play .note  { animation: rr-tech-note 2.4s ease-out infinite; }
+.anim-tech.play .badge { animation: rr-tech-badge 2.4s ease-out infinite; }
+
+@keyframes rr-tech-buzz {
+    0%, 26%, 100% { transform: none; }
+    2%  { transform: translateX(-3px) rotate(-2deg); }
+    5%  { transform: translateX(3px) rotate(2deg); }
+    8%  { transform: translateX(-3px) rotate(-2deg); }
+    11% { transform: translateX(3px) rotate(2deg); }
+    14% { transform: none; }
+    16% { transform: translateX(-3px) rotate(-2deg); }
+    19% { transform: translateX(3px) rotate(2deg); }
+    22% { transform: translateX(-2px) rotate(-1deg); }
+}
+@keyframes rr-tech-waves {
+    0%       { transform: scale(.8); opacity: 0; }
+    6%       { opacity: 1; }
+    30%      { transform: scale(1.18); opacity: 0; }
+    100%     { transform: scale(1.18); opacity: 0; }
+}
+@keyframes rr-tech-note {
+    0%, 8%   { transform: translateY(-10px); opacity: 0; }
+    18%      { transform: translateY(2px); opacity: 1; }
+    24%, 84% { transform: none; opacity: 1; }
+    94%, 100%{ transform: translateY(-6px); opacity: 0; }
+}
+@keyframes rr-tech-badge {
+    0%, 20%  { transform: scale(0); }
+    28%      { transform: scale(1.4); }
+    34%, 84% { transform: none; }
+    94%, 100%{ transform: scale(0); }
+}
+
+/* ==========================================================================
+   KITCHEN: pot lid rattles, steam rises.
+   ========================================================================== */
+.anim-kitchen .lid { transform-box: fill-box; transform-origin: 50% 100%; }
+
+.anim-kitchen.play .lid { animation: rr-kitchen-lid 2.2s ease-in-out infinite; }
+.anim-kitchen.play .steam path { animation: rr-kitchen-steam 2.2s ease-out infinite; }
+.anim-kitchen.play .s2 { animation-delay: .45s; }
+.anim-kitchen.play .s3 { animation-delay: .9s; }
+
+@keyframes rr-kitchen-lid {
+    0%, 40%, 100% { transform: none; }
+    5%  { transform: translateY(-7px) rotate(-5deg); }
+    10% { transform: none; }
+    15% { transform: translateY(-6px) rotate(5deg); }
+    20% { transform: none; }
+    25% { transform: translateY(-5px) rotate(-3deg); }
+    30% { transform: none; }
+}
+@keyframes rr-kitchen-steam {
+    0%   { transform: translateY(10px); opacity: 0; }
+    30%  { opacity: 1; }
+    100% { transform: translateY(-14px); opacity: 0; }
+}
+
+/* ==========================================================================
+   HOME: pull chain tugs, lamp turns on, tugs again, turns off.
+   Resting pose is lit (glow and rays visible).
+   ========================================================================== */
+.anim-home .pull { transform-box: fill-box; transform-origin: 50% 0%; }
+.anim-home .rays { transform-box: fill-box; transform-origin: 50% 30%; }
+
+.anim-home.play .pull { animation: rr-home-pull 3s ease-in-out infinite; }
+.anim-home.play .glow { animation: rr-home-glow 3s linear infinite; }
+.anim-home.play .rays { animation: rr-home-rays 3s ease-out infinite; }
+
+@keyframes rr-home-pull {
+    0%, 12%, 56%, 68%, 100% { transform: none; }
+    5%, 61%  { transform: translateY(8px) scaleY(1.2); }
+}
+@keyframes rr-home-glow {
+    0%, 7%    { opacity: 0; }
+    9%        { opacity: .35; }
+    10%       { opacity: .1; }
+    12%, 60%  { opacity: .35; }
+    62%, 100% { opacity: 0; }
+}
+@keyframes rr-home-rays {
+    0%, 9%    { transform: scale(.6); opacity: 0; }
+    16%       { transform: scale(1.12); opacity: 1; }
+    22%, 60%  { transform: none; opacity: 1; }
+    62%, 100% { transform: scale(.6); opacity: 0; }
+}
+
+/* ==========================================================================
+   BEAUTY: lipstick twists up out of the tube, sparkles twinkle.
+   ========================================================================== */
+.anim-beauty .bullet     { transform-box: fill-box; transform-origin: 50% 100%; }
+.anim-beauty .spark path { transform-box: fill-box; transform-origin: 50% 50%; }
+
+.anim-beauty.play .bullet { animation: rr-beauty-twist 2.6s ease-in-out infinite; }
+.anim-beauty.play .spark path { animation: rr-twinkle 2.6s ease-in-out infinite 1s; }
+.anim-beauty.play .spark path + path { animation-delay: 1.3s; }
+
+@keyframes rr-beauty-twist {
+    0%, 100% { transform: translateY(18px); }
+    10%      { transform: translateY(14px) scaleX(.8); }
+    20%      { transform: translateY(10px); }
+    30%      { transform: translateY(6px) scaleX(.8); }
+    40%      { transform: translateY(-3px); }
+    46%, 80% { transform: none; }
+    92%      { transform: translateY(18px); }
+}
+
+/* ==========================================================================
+   TOYS: ball bounces with squash and stretch, shadow tracks it.
+   ========================================================================== */
+.anim-toys .sq { transform-box: fill-box; transform-origin: 50% 100%; }
+.anim-toys .sh { transform-box: fill-box; transform-origin: 50% 50%; }
+
+.anim-toys.play .ball { animation: rr-toys-ball 1.6s infinite; }
+.anim-toys.play .sq   { animation: rr-toys-sq 1.6s infinite; }
+.anim-toys.play .sh   { animation: rr-toys-sh 1.6s infinite; }
+
+@keyframes rr-toys-ball {
+    0%, 12%  { transform: none; animation-timing-function: cubic-bezier(.55,0,1,.45); }
+    48%      { transform: translateY(44px); animation-timing-function: cubic-bezier(0,.55,.45,1); }
+    84%, 100%{ transform: none; }
+}
+@keyframes rr-toys-sq {
+    0%, 30%, 70%, 100% { transform: none; }
+    42%      { transform: scale(.9, 1.12); }
+    48%      { transform: scale(1.28, .74); }
+    56%      { transform: scale(.92, 1.1); }
+}
+@keyframes rr-toys-sh {
+    0%, 12%, 84%, 100% { transform: scale(.6); animation-timing-function: ease-in; }
+    48%      { transform: scale(1.15); animation-timing-function: ease-out; }
+}
+
+/* ==========================================================================
+   HEALTH: heart double-pumps, ECG line redraws.
+   ========================================================================== */
+.anim-health .heart { transform-box: fill-box; transform-origin: 50% 55%; }
+
+.anim-health.play .heart { animation: rr-health-beat 1.8s ease-in-out infinite; }
+.anim-health.play .ecg {
+    stroke-dasharray: 100;
+    animation: rr-health-ecg 1.8s linear infinite;
+}
+
+@keyframes rr-health-beat {
+    0%, 40%, 100% { transform: none; }
+    8%   { transform: scale(1.2); }
+    16%  { transform: scale(.96); }
+    24%  { transform: scale(1.12); }
+    32%  { transform: none; }
+}
+@keyframes rr-health-ecg {
+    0%       { stroke-dashoffset: 100; opacity: 1; }
+    60%, 80% { stroke-dashoffset: 0; opacity: 1; }
+    95%      { stroke-dashoffset: 0; opacity: 0; }
+    100%     { stroke-dashoffset: 100; opacity: 0; }
+}
+
+/* ==========================================================================
+   PETS: paw prints step in one by one, then fade; bone wiggles.
+   ========================================================================== */
+.anim-pets .paw,
+.anim-pets .bone { transform-box: fill-box; transform-origin: 50% 50%; }
+
+.anim-pets.play .paw {
+    animation: rr-pets-paw 2.8s ease-out infinite backwards;
+}
+.anim-pets.play .pw2 { animation-delay: .35s; }
+.anim-pets.play .pw3 { animation-delay: .7s; }
+.anim-pets.play .pw4 { animation-delay: 1.05s; }
+.anim-pets.play .bone { animation: rr-pets-bone 2.8s ease-in-out infinite; }
+
+@keyframes rr-pets-paw {
+    0%       { transform: scale(.4); opacity: 0; }
+    6%       { transform: scale(1.15); opacity: 1; }
+    10%, 50% { transform: none; opacity: 1; }
+    62%, 100%{ transform: none; opacity: 0; }
+}
+@keyframes rr-pets-bone {
+    0%, 36%, 100% { transform: none; }
+    6%  { transform: rotate(-12deg) scale(1.05); }
+    12% { transform: rotate(10deg) scale(1.05); }
+    18% { transform: rotate(-8deg); }
+    24% { transform: rotate(6deg); }
+    30% { transform: rotate(-2deg); }
+}
+
+/* ==========================================================================
+   BABY: rattle shakes from the handle, motion lines flash.
+   ========================================================================== */
+.anim-baby .rattle { transform-box: fill-box; transform-origin: 50% 100%; }
+
+.anim-baby.play .rattle { animation: rr-baby-shake 2s ease-in-out infinite; }
+.anim-baby.play .mo     { animation: rr-baby-mo 2s linear infinite; }
+
+@keyframes rr-baby-shake {
+    0%, 44%, 100% { transform: none; }
+    6%  { transform: rotate(-14deg); }
+    12% { transform: rotate(14deg); }
+    18% { transform: rotate(-13deg); }
+    24% { transform: rotate(13deg); }
+    30% { transform: rotate(-8deg); }
+    36% { transform: rotate(4deg); }
+}
+@keyframes rr-baby-mo {
+    0%, 52%, 100% { opacity: 0; }
+    4%, 10%, 16%, 22%, 28%, 34% { opacity: 1; }
+    7%, 13%, 19%, 25%, 31%      { opacity: .3; }
+    40%      { opacity: 1; }
+}
+
+/* ==========================================================================
+   HOUSEHOLD: trigger squeezes twice, mist puffs out left.
+   ========================================================================== */
+.anim-household .trig { transform-box: fill-box; transform-origin: 100% 50%; }
+.anim-household .mist circle { transform-box: fill-box; transform-origin: 50% 50%; }
+
+.anim-household.play .trig { animation: rr-house-trig 2s ease-in-out infinite; }
+.anim-household.play .mist circle { animation: rr-house-mist 2s ease-out infinite; }
+.anim-household.play .m2 { animation-delay: .06s; }
+.anim-household.play .m3 { animation-delay: .12s; }
+
+@keyframes rr-house-trig {
+    0%, 16%, 32%, 100% { transform: none; }
+    8%, 24%            { transform: translateX(3px) scaleX(.92); }
+}
+@keyframes rr-house-mist {
+    0%, 7%   { transform: translateX(12px) scale(.3); opacity: 0; }
+    11%      { transform: translateX(4px) scale(1); opacity: 1; }
+    20%      { transform: translateX(-8px) scale(1.6); opacity: 0; }
+    23%      { transform: translateX(12px) scale(.3); opacity: 0; }
+    27%      { transform: translateX(4px) scale(1); opacity: 1; }
+    40%, 100%{ transform: translateX(-10px) scale(1.7); opacity: 0; }
+}
+
+/* ==========================================================================
+   GROCERY: apple drops into the bag, bounces; bag squashes on landing.
+   ========================================================================== */
+.anim-grocery .apple,
+.anim-grocery .bag { transform-box: fill-box; transform-origin: 50% 100%; }
+
+.anim-grocery.play .apple { animation: rr-grocery-apple 2.6s infinite; }
+.anim-grocery.play .bag   { animation: rr-grocery-bag 2.6s ease-out infinite; }
+
+@keyframes rr-grocery-apple {
+    0%       { transform: translateY(-40px) rotate(-20deg); opacity: 0; animation-timing-function: ease-in; }
+    8%       { transform: translateY(-34px) rotate(-16deg); opacity: 1; animation-timing-function: ease-in; }
+    32%      { transform: translateY(6px); animation-timing-function: ease-out; }
+    42%      { transform: translateY(-10px) rotate(6deg); animation-timing-function: ease-in; }
+    52%, 86% { transform: none; opacity: 1; }
+    96%      { transform: translateY(-6px); opacity: 0; }
+    100%     { transform: translateY(-40px) rotate(-20deg); opacity: 0; }
+}
+@keyframes rr-grocery-bag {
+    0%, 28%, 60%, 100% { transform: none; }
+    34%      { transform: scale(1.07, .9); }
+    42%      { transform: scale(.98, 1.03); }
+    52%      { transform: scale(1.02, .98); }
+}
+
+/* ---------- Reduced motion: hold the resting pose ---------- */
+@media (prefers-reduced-motion: reduce) {
+    .anim * { animation: none !important; }
+}
