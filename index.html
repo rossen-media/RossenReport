@@ -687,7 +687,7 @@ p { text-wrap: pretty; }
 }
 .cats { padding: 32px 0 8px; }
 @media (max-width: 860px) { html { scroll-padding-top: 150px; } }
-.cat-row { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 12px; margin: 18px 0 0; padding: 0; list-style: none; }
+.cat-row { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 12px; margin: 18px 0 0; padding: 0; list-style: none; }
 .cat { display: flex; flex-direction: column; align-items: center; gap: 6px; height: 100%; padding: 12px 8px 14px; border-radius: 20px; background: #fff; box-shadow: var(--shadow-card); text-decoration: none; color: var(--ink); text-align: center; font-weight: 700; font-size: .9375rem; line-height: 1.2; }
 .cat img { width: 100%; max-width: 120px; height: auto; aspect-ratio: 1; object-fit: contain; }
 .cat:hover { box-shadow: 0 0 0 2px var(--brand-blue), var(--shadow-card); }
@@ -707,7 +707,7 @@ p { text-wrap: pretty; }
     .promo-grid { grid-template-columns: minmax(0, 1fr); }
     .tile-tall { min-height: 0; aspect-ratio: 16 / 9; }
     .tile-tall > img { object-position: 50% 75%; }
-    .cat-row { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .cat-row { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
 @media (max-width: 640px) {
     .page-home .promo { padding-top: 14px; }
@@ -742,7 +742,7 @@ p { text-wrap: pretty; }
             <img src="/assets/art/hero-tall.webp" alt="" width="900" height="1200" fetchpriority="high" decoding="async">
             <div class="tile-text">
                 <h1 class="tile-h" id="heroTitle">Never Pay Full Price Again</h1>
-                <p class="tile-sub">Real price drops on Amazon, checked every hour.</p>
+                <p class="tile-sub">Real price drops at Amazon, Walmart, Best Buy and more.</p>
                 <a class="btn tile-btn" href="/deals">See Today’s Deals</a>
             </div>
         </div>
@@ -760,14 +760,12 @@ p { text-wrap: pretty; }
     <div class="wrap">
         <h2 class="swipe" id="catsTitle">Shop by Category</h2>
         <ul class="cat-row">
-            <li><a class="cat" href="/deals?cat=cat-smart-home-and-tech"><img src="/assets/art/cat-tech.webp" alt="" width="160" height="160" loading="lazy" decoding="async"><span>Smart Home & Tech</span></a></li>
-            <li><a class="cat" href="/deals?cat=cat-tvs-and-home-theater"><img src="/assets/art/cat-tv.webp" alt="" width="160" height="160" loading="lazy" decoding="async"><span>TVs & Home Theater</span></a></li>
-            <li><a class="cat" href="/deals?cat=cat-headphones-and-speakers"><img src="/assets/art/cat-audio.webp" alt="" width="160" height="160" loading="lazy" decoding="async"><span>Headphones & Speakers</span></a></li>
-            <li><a class="cat" href="/deals?cat=cat-small-appliances"><img src="/assets/art/cat-appliance.webp" alt="" width="160" height="160" loading="lazy" decoding="async"><span>Small Appliances</span></a></li>
+            <li><a class="cat" href="/deals?cat=cat-tech"><img src="/assets/art/cat-tech.webp" alt="" width="160" height="160" loading="lazy" decoding="async"><span>Tech</span></a></li>
+            <li><a class="cat" href="/deals?cat=cat-kitchen"><img src="/assets/art/cat-appliance.webp" alt="" width="160" height="160" loading="lazy" decoding="async"><span>Kitchen</span></a></li>
             <li><a class="cat" href="/deals?cat=cat-home"><img src="/assets/art/cat-home.webp" alt="" width="160" height="160" loading="lazy" decoding="async"><span>Home</span></a></li>
-            <li><a class="cat" href="/deals?cat=cat-beauty-and-personal-care"><img src="/assets/art/cat-beauty.webp" alt="" width="160" height="160" loading="lazy" decoding="async"><span>Beauty</span></a></li>
-            <li><a class="cat" href="/deals?cat=cat-clothing-and-footwear"><img src="/assets/art/cat-clothing.webp" alt="" width="160" height="160" loading="lazy" decoding="async"><span>Clothing & Shoes</span></a></li>
-            <li><a class="cat" href="/deals?cat=cat-toys-and-games"><img src="/assets/art/cat-toys.webp" alt="" width="160" height="160" loading="lazy" decoding="async"><span>Toys & Games</span></a></li>
+            <li><a class="cat" href="/deals?cat=cat-beauty"><img src="/assets/art/cat-beauty.webp" alt="" width="160" height="160" loading="lazy" decoding="async"><span>Beauty</span></a></li>
+            <li><a class="cat" href="/deals?cat=cat-clothing"><img src="/assets/art/cat-clothing.webp" alt="" width="160" height="160" loading="lazy" decoding="async"><span>Clothing</span></a></li>
+            <li><a class="cat" href="/deals?cat=cat-toys"><img src="/assets/art/cat-toys.webp" alt="" width="160" height="160" loading="lazy" decoding="async"><span>Toys</span></a></li>
         </ul>
     </div>
 </section>

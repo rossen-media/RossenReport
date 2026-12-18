@@ -303,7 +303,7 @@ function renderDealsPage(doc, opts) {
     const asOfCard = asOf.replace(/, (.*)$/, '<span class="asof-day">, $1</span>');
     // Links and photos are checked again here: only Amazon's own reach the page.
     const cats = doc.categories
-        .map(c => ({ name: c.name, id: 'cat-' + slug(c.name), deals: (c.deals || []).filter(d => amazonDeals.AMAZON_URL.test(d.url)) }))
+        .map(c => ({ name: c.name, id: 'cat-' + slug(c.name), deals: (c.deals || []).filter(d => /^https:\/\//.test(d.url)) }))
         .filter(c => c.deals.length);
     // One continuous grid, best first (owner, Dec 1): by the list's site-wide rank (1 = best),
     // across all categories. A saved list from before ranks existed falls back to the categories
@@ -322,7 +322,7 @@ function renderDealsPage(doc, opts) {
     all.forEach((x, n) => { x.num = n + 1; });
     const total = all.length;
     const catOptions = cats.map(c => `<option value="${c.id}">${escHtml(c.name)} (${c.deals.length})</option>`).join('');
-    const pic = (d, eager) => (d.image && amazonDeals.AMAZON_IMG.test(d.image.url)
+    const pic = (d, eager) => (d.image && /^https:\/\//.test(d.image.url)
         ? `<img src="${escHtml(d.image.url)}" alt="" width="${Number(d.image.width) || 500}" height="${Number(d.image.height) || 500}"${eager ? ' loading="eager" fetchpriority="high"' : ' loading="lazy"'} decoding="async" referrerpolicy="no-referrer">`
         : `<span class="nopic">${NOPIC}</span>`);
     const saved = d => Math.round(d.saved);
@@ -332,12 +332,12 @@ function renderDealsPage(doc, opts) {
     // time the price was checked (Amazon requires it beside the price). The paid-link disclosure
     // sits under the grid and in the footer (owner, Dec 1); every link keeps rel="sponsored".
     const tags = d => (d.top ? `<span class="pick">${icon('star')}Top deal</span>` : '') + (d.badge ? `<span class="badge">${escHtml(d.badge)}</span>` : '');
-    const card = (x, cls, eager) => { const d = x.d; return `            <li class="deal${cls || ''}" data-num="${x.num}" data-asin="${escHtml(d.asin)}" data-price="${Number(d.price)}" data-off="${Number(d.off)}" data-saved="${saved(d)}" data-store="Amazon"${d.top ? ' data-top="1"' : ''} data-cat="${x.id}"><a href="${escHtml(d.url)}" target="_blank" rel="sponsored noopener">
+    const card = (x, cls, eager) => { const d = x.d; return `            <li class="deal${cls || ''}" data-num="${x.num}" data-asin="${escHtml(d.asin)}" data-price="${Number(d.price)}" data-off="${Number(d.off)}" data-saved="${saved(d)}" data-store="${escHtml(d.store || 'Amazon')}"${d.top ? ' data-top="1"' : ''} data-cat="${x.id}"><a href="${escHtml(d.url)}" target="_blank" rel="sponsored noopener">
                 <span class="deal-pic">${pic(d, eager)}${sticker(d)}</span>
                 <span class="deal-name">${escHtml(d.name)}</span>
                 <span class="deal-price"><span class="now">${money(d.price)}</span><span class="off">${Number(d.off)}% off</span><span class="was"><span class="sr-only">${escHtml(d.wasLabel || 'was')} </span>${money(d.was)}</span></span><span class="sr-only">, you save ${money(d.saved)}</span>
                 <span class="deal-tags">${tags(d)}</span>
-                <span class="deal-store">Buy at Amazon${NEW_TAB}</span>
+                <span class="deal-store">Buy at ${escHtml(d.store || 'Amazon')}${NEW_TAB}</span>
                 <span class="deal-meta"><span class="asof">as of ${asOfCard}</span></span>
             </a></li>`; };
     const grid = `        <h2 class="sr-only" id="grid-h">Deals</h2>
@@ -356,7 +356,7 @@ ${all.map((x, n) => card(x, '', n < 2)).join('\n')}
     return fillDealsPage({
         CAT_OPTIONS: catOptions, DEALS: grid,
         DEAL_COUNT: String(total),
-        PRICES_AT: `Prices and availability are accurate as of ${asOf} and are subject to change. Any price and availability information displayed on Amazon.com at the time of purchase will apply to the purchase of this product. `,
+        PRICES_AT: `Prices and availability are accurate as of ${asOf} and are subject to change. Any price and availability information displayed on Amazon.com or the store’s site at the time of purchase will apply to the purchase of this product. `,
         ASOF: asOf,
         VERIFIED: `<p class="verified">${icon('check')}Prices checked ${asOf}</p>`,
         UPDATED_ISO: escHtml(doc.fetchedAt),
@@ -365,7 +365,42 @@ ${all.map((x, n) => card(x, '', n < 2)).join('\n')}
     });
 }
 // The saved list, or null when there is none under 24 hours old.
+// The mega list: the Rossen Deals app's price server already merges Amazon, Walmart,
+// Sovrn (Macy's, Best Buy, Kohl's...) and Impact with our keys. Read it, kept for 5
+// minutes; if it can't be read, fall back to our own hourly Amazon list.
+const APP_FEED = 'https://rossen-deals-api.vercel.app/api/deals';
+let appFeed = { at: 0, doc: null };
+async function readAppFeed() {
+    if (Date.now() - appFeed.at < 5 * 60 * 1000) return appFeed.doc;
+    let doc = null;
+    try {
+        const r = await fetch(APP_FEED, { signal: AbortSignal.timeout(4000) });
+        if (r.ok) doc = fromAppFeed(await r.json());
+    } catch (e) { console.error('app feed:', e.message); }
+    appFeed = { at: Date.now(), doc: doc || appFeed.doc };
+    return appFeed.doc;
+}
+function fromAppFeed(b) {
+    const byCat = new Map();
+    (b.deals || []).forEach((d, i) => {
+        const price = Number(d.price), was = Number(d.was);
+        if (!/^https:\/\//.test(d.link || '') || !(price > 0) || !(was > price)) return;
+        const name = d.category || 'More';
+        if (!byCat.has(name)) byCat.set(name, []);
+        byCat.get(name).push({
+            asin: d.id, name: d.title, url: d.link, store: d.retailer || 'the store',
+            image: /^https:\/\//.test(d.imageURL || '') ? { url: d.imageURL } : null,
+            price, was, saved: was - price, off: Math.round((1 - price / was) * 100),
+            wasLabel: d.listPrice ? 'list price' : 'was',
+            badge: /^Limited time deal$/.test(d.badge || '') ? d.badge : null, rank: i + 1, top: i < 12,
+        });
+    });
+    const categories = [...byCat].map(([name, deals]) => ({ name, deals }));
+    return categories.length ? { fetchedAt: b.generatedAt || new Date().toISOString(), categories } : null;
+}
 async function freshDeals() {
+    const mega = await readAppFeed();
+    if (mega && amazonDeals.isFresh(mega)) return mega;
     const doc = await storage.read(DOC.amazonDeals, null);
     return amazonDeals.isFresh(doc) ? doc : null;
 }
@@ -419,7 +454,7 @@ app.get(['/', '/index.html'], async (req, res, next) => {
             try { t = renderDealsPage(doc, { topOnly: true }); }
             catch (e) { console.error('home deals:', e.message); t = renderDealsPage(null, { topOnly: true }); }
             return html.replace('<!--HOME_DEALS-->', t.cards).replace('<!--HOME_STEEP-->', t.steep || '')
-                .replace('<!--HOME_ASOF-->', t.asOf ? 'Amazon prices as of ' + t.asOf : '')
+                .replace('<!--HOME_ASOF-->', t.asOf ? 'Prices as of ' + t.asOf : '')
                 .replace('<!--BODY_CLASS-->', doc ? '' : 'no-deals');
         }, doc ? doc.fetchedAt : 'none'));
     } catch (e) {
