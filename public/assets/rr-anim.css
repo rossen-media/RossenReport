@@ -2,9 +2,3 @@
 .anim { position: relative; display: block; width: 100%; height: 100%; aspect-ratio: 1; pointer-events: none; }
 .anim .obj { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 6px 8px #0a2c6b26); }
 .dd-ico .anim .obj, .cc-ico .anim .obj { filter: none; }
-
-/* ── PRODUCT SWAP (DealSeek style): each promo tile's products change in place
-   every few seconds; the scene, headline and button stay put. rr.js steps .on. */
-.tile .tile-bg { opacity: 0; transition: opacity .7s ease, transform .6s var(--ease, ease); }
-.tile .tile-bg.on { opacity: 1; }
-@media (prefers-reduced-motion: reduce) { .tile .tile-bg { transition: none; } }

@@ -84,24 +84,74 @@
         if (h >= 1) return 'Ends in ' + h + 'h ' + m + 'm';
         return 'Ends in ' + Math.max(1, m) + 'm';
     }
-    // Promo tiles: step each tile's product-swap frames, staggered so the tiles
-    // don't all change at once. Paused for reduced motion and while hidden.
+    // Promo tile animations: looping clips like DealSeek's. Stopped for reduced
+    // motion, paused off-screen, and a visible Pause button (WCAG 2.2.2) whose
+    // choice is remembered.
     (function () {
-        var tiles = $$('.tile').filter(function (t) { return t.querySelectorAll('.tile-bg').length > 1; });
-        if (!tiles.length || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-        tiles.forEach(function (t, i) {
-            setTimeout(function () {
-                setInterval(function () {
-                    if (document.hidden) return;
-                    var f = t.querySelectorAll('.tile-bg'), n = 0;
-                    for (var k = 0; k < f.length; k++) if (f[k].classList.contains('on')) n = k;
-                    f[n].classList.remove('on');
-                    var next = f[(n + 1) % f.length];
-                    if (next.loading === 'lazy') next.loading = 'eager';
-                    next.classList.add('on');
-                }, 2800);
-            }, 900 + i * 450);
+        var vids = $$('video.tile-bg'), btn = document.getElementById('animToggle');
+        if (!vids.length) return;
+        var KEY = 'rr-anim-paused', paused = false;
+        try { paused = localStorage.getItem(KEY) === '1'; } catch (e) {}
+        if (matchMedia('(prefers-reduced-motion: reduce)').matches) paused = true;
+        var seen = new Set();
+        function sync() {
+            vids.forEach(function (v) {
+                if (paused || !seen.has(v)) v.pause();
+                else { var p = v.play(); if (p && p.catch) p.catch(function () {}); }
+            });
+            if (btn) { btn.setAttribute('aria-pressed', String(paused)); btn.textContent = paused ? 'Play animations' : 'Pause animations'; }
+        }
+        vids.forEach(function (v) { v.removeAttribute('autoplay'); });
+        if ('IntersectionObserver' in window) {
+            var io = new IntersectionObserver(function (es) {
+                es.forEach(function (e) { if (e.isIntersecting) seen.add(e.target); else seen.delete(e.target); });
+                sync();
+            });
+            vids.forEach(function (v) { io.observe(v); });
+        } else vids.forEach(function (v) { seen.add(v); });
+        if (btn) {
+            btn.hidden = false;
+            btn.addEventListener('click', function () {
+                paused = !paused;
+                try { localStorage.setItem(KEY, paused ? '1' : '0'); } catch (e) {}
+                sync();
+            });
+        }
+        sync();
+    })();
+
+    // "Get the app" pop-up: shown once, after a short look around, and not
+    // again for two weeks after it's closed. Never on top of another dialog.
+    (function () {
+        var dlg = document.getElementById('appPop');
+        if (!dlg || typeof dlg.showModal !== 'function') return;
+        var KEY = 'rr-app-pop', WAIT = 14 * 864e5, last = 0;
+        try { last = +localStorage.getItem(KEY) || 0; } catch (e) {}
+        if (Date.now() - last < WAIT) return;
+        var opener = null;
+        function close() { dlg.close(); }
+        dlg.addEventListener('close', function () {
+            try { localStorage.setItem(KEY, String(Date.now())); } catch (e) {}
+            if (opener && document.contains(opener)) opener.focus();
         });
+        dlg.addEventListener('click', function (e) {
+            if (e.target === dlg) return close();
+            var c = e.target.closest('[data-close]');
+            if (c) close();
+        });
+        function show() {
+            if (dlg.open || document.querySelector('dialog[open]')) return;
+            opener = document.activeElement;
+            dlg.showModal();
+            var later = dlg.querySelector('.ap-later');
+            if (later) later.focus();
+        }
+        var shown = false;
+        function maybe() { if (!shown) { shown = true; show(); } }
+        setTimeout(maybe, 9000);
+        window.addEventListener('scroll', function onS() {
+            if (window.scrollY > window.innerHeight * 1.2) { window.removeEventListener('scroll', onS); setTimeout(maybe, 600); }
+        }, { passive: true });
     })();
     function tick() { $$('[data-ends] > span:last-child').forEach(function (s) { var p = s.parentNode; if (p.hasAttribute('data-ends')) s.textContent = endsIn(p.getAttribute('data-ends')); }); }
     tick(); setInterval(tick, 30000);
