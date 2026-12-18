@@ -98,7 +98,9 @@
         var visible = new Set(), played = new Set();
         function go(v) { var p = v.play(); if (p && p.catch) p.catch(function () {}); }
         function sync() {
-            if (loopV) { if (paused || !visible.has(loopV)) loopV.pause(); else go(loopV); }
+            var hold = document.documentElement.classList.contains('sg-open');
+            if (hold) vids.forEach(function (v) { v.pause(); });
+            if (loopV) { if (paused || hold || !visible.has(loopV)) loopV.pause(); else go(loopV); }
             if (btn) btn.textContent = paused ? 'Play animations' : 'Pause animations';
         }
         vids.forEach(function (v) {
@@ -121,6 +123,7 @@
             }, { threshold: 0.5 });
             vids.forEach(function (v) { io.observe(v); });
         } else vids.forEach(function (v) { visible.add(v); });
+        document.addEventListener('rr:sg', sync);
         if (btn) {
             btn.hidden = !loopV || still;
             btn.addEventListener('click', function () {
@@ -221,7 +224,7 @@
             var n = (q.split(/\s+/)[0] || '').length;
             return esc(t.slice(0, i)) + '<mark>' + esc(t.slice(i, i + n)) + '</mark>' + esc(t.slice(i + n));
         };
-        function close() { pop.hidden = true; input.setAttribute('aria-expanded', 'false'); input.removeAttribute('aria-activedescendant'); active = -1; }
+        function close() { pop.hidden = true; document.documentElement.classList.remove('sg-open'); document.dispatchEvent(new Event('rr:sg')); input.setAttribute('aria-expanded', 'false'); input.removeAttribute('aria-activedescendant'); active = -1; }
         function render(q, data) {
             active = -1; input.removeAttribute('aria-activedescendant');
             var terms = norm(q).split(/\s+/).filter(Boolean);
@@ -238,8 +241,8 @@
                         '<span class="sg-t">' + mark(d.t, q) + '</span><span class="sg-p">' + money(d.p) + '</span>');
                 });
             }
-            list.innerHTML = html;
-            pop.hidden = false; input.setAttribute('aria-expanded', 'true');
+            if (list.__html !== html) { list.innerHTML = html; list.__html = html; }
+            pop.hidden = false; document.documentElement.classList.add('sg-open'); document.dispatchEvent(new Event('rr:sg')); input.setAttribute('aria-expanded', 'true');
             announce(deals.length ? deals.length + ' deal suggestion' + (deals.length === 1 ? '' : 's') + '. Use up and down arrows to choose.' : 'No deal suggestions. Press Enter to search every store.', 400);
         }
         list.addEventListener('click', function (e) { var o = e.target.closest('[data-href]'); if (o) location.href = o.getAttribute('data-href'); });

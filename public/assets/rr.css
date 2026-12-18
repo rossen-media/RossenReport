@@ -546,3 +546,6 @@ html:has(.fbar) { scroll-padding-top: calc(var(--hdr) + 84px); }
 @media (prefers-reduced-motion: reduce) {
     .app-pop[open], .app-pop[open]::backdrop, .app-pop[open] .ap-phone, .app-pop[open] .ap-icon { animation: none; }
 }
+
+/* Search suggestions sit on their own layer so the tile videos under them can't flicker them. */
+.hsearch-pop { will-change: transform; transform: translateZ(0); }
