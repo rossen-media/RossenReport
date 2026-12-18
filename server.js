@@ -303,7 +303,7 @@ function renderDealsPage(doc, opts) {
     const asOfCard = asOf.replace(/, (.*)$/, '<span class="asof-day">, $1</span>');
     // Links and photos are checked again here: only Amazon's own reach the page.
     const cats = doc.categories
-        .map(c => ({ name: c.name, id: 'cat-' + slug(c.name), deals: (c.deals || []).filter(d => /^https:\/\//.test(d.url)) }))
+        .map(c => ({ name: c.name, id: 'cat-' + slug(c.name), deals: (c.deals || []).filter(d => linkOk(d.url)) }))
         .filter(c => c.deals.length);
     // One continuous grid, best first (owner, Dec 1): by the list's site-wide rank (1 = best),
     // across all categories. A saved list from before ranks existed falls back to the categories
@@ -322,7 +322,7 @@ function renderDealsPage(doc, opts) {
     all.forEach((x, n) => { x.num = n + 1; });
     const total = all.length;
     const catOptions = cats.map(c => `<option value="${c.id}">${escHtml(c.name)} (${c.deals.length})</option>`).join('');
-    const pic = (d, eager) => (d.image && /^https:\/\//.test(d.image.url)
+    const pic = (d, eager) => (d.image && imgOk(d.image.url)
         ? `<img src="${escHtml(d.image.url)}" alt="" width="${Number(d.image.width) || 500}" height="${Number(d.image.height) || 500}"${eager ? ' loading="eager" fetchpriority="high"' : ' loading="lazy"'} decoding="async" referrerpolicy="no-referrer">`
         : `<span class="nopic">${NOPIC}</span>`);
     const saved = d => Math.round(d.saved);
@@ -370,6 +370,19 @@ ${all.map((x, n) => card(x, '', n < 2)).join('\n')}
 // minutes; if it can't be read, fall back to our own hourly Amazon list.
 const APP_FEED = 'https://rossen-deals-api.vercel.app/api/deals';
 let appFeed = { at: 0, doc: null };
+// Only links and photos from known stores and our affiliate networks reach the page.
+const LINK_HOSTS = ['www.amazon.com', 'goto.walmart.com', 'redirect.viglink.com'];
+const IMG_HOSTS = ['media-amazon.com', 'walmartimages.com', 'macysassets.com', 'jcpenney.com', 'bloomingdalesassets.com', 'hsncdn.com',
+    'samsclub.com', 'kohlsimg.com', 'gamestop.com', 'bbystatic.com', 'thdstatic.com', 'surlatable.com', 'lowes.com', 'walgreens.com',
+    'target.scene7.com', 'ulta.com'];
+function hostOk(u, hosts, exact) {
+    try {
+        const x = new URL(u);
+        return x.protocol === 'https:' && hosts.some(h => x.hostname === h || (!exact && x.hostname.endsWith('.' + h)));
+    } catch (e) { return false; }
+}
+const linkOk = u => hostOk(u, LINK_HOSTS, true);
+const imgOk = u => hostOk(u, IMG_HOSTS, false);
 async function readAppFeed() {
     if (Date.now() - appFeed.at < 5 * 60 * 1000) return appFeed.doc;
     let doc = null;
@@ -384,12 +397,12 @@ function fromAppFeed(b) {
     const byCat = new Map();
     (b.deals || []).forEach((d, i) => {
         const price = Number(d.price), was = Number(d.was);
-        if (!/^https:\/\//.test(d.link || '') || !(price > 0) || !(was > price)) return;
+        if (!linkOk(d.link) || !(price > 0) || !(was > price)) return;
         const name = d.category || 'More';
         if (!byCat.has(name)) byCat.set(name, []);
         byCat.get(name).push({
             asin: d.id, name: d.title, url: d.link, store: d.retailer || 'the store',
-            image: /^https:\/\//.test(d.imageURL || '') ? { url: d.imageURL } : null,
+            image: imgOk(d.imageURL) ? { url: d.imageURL } : null,
             price, was, saved: was - price, off: Math.round((1 - price / was) * 100),
             wasLabel: d.listPrice ? 'list price' : 'was',
             badge: /^Limited time deal$/.test(d.badge || '') ? d.badge : null, rank: i + 1, top: i < 12,
