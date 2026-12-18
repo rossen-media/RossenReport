@@ -1,31 +1,68 @@
-// Search page: live results from every store (Amazon, Walmart, Best Buy, Sovrn
-// stores) through the site's /api/search, shown under today's matching deals.
+// Search page: one grid of today's matching deals and live store results, with
+// store, discount, price and sort filters. Store results the page didn't wait
+// for load here as ready-made cards from /api/search-cards.
 (function () {
     'use strict';
-    var R = window.RR, $ = R.$, esc = R.esc, money = R.money, icon = R.icon;
-    var sec = $('#live'); if (!sec) return;
-    var q = sec.getAttribute('data-q'), grid = $('#livegrid'), sub = $('#livesub');
-    function done(msg) { grid.setAttribute('aria-busy', 'false'); sub.textContent = msg; R.announce(msg); var a = $('#liveart'); if (a) a.classList.add('done'); }
-    fetch('/api/search?q=' + encodeURIComponent(q)).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }).then(function (b) {
-        var res = b.results || [];
-        if (!res.length) { grid.innerHTML = ''; return done('No store had a match. Try a shorter search.'); }
-        grid.innerHTML = res.map(function (s, i) {
-            var t = '&t=' + encodeURIComponent(s.title.slice(0, 120));
-            var href = s.upc ? '/product?upc=' + s.upc + t : s.asin ? '/product?asin=' + s.asin + t : s.url;
-            var ext = !(s.upc || s.asin);
-            var off = s.was ? Math.round((1 - s.price / s.was) * 100) : 0;
-            return '<li class="card enter" style="animation-delay:' + Math.min(i, 12) * 30 + 'ms"><article class="card-in">' +
-                '<div class="card-pic">' + (s.image ? '<img src="' + esc(s.image) + '" alt="" loading="lazy" referrerpolicy="no-referrer">' : '<span class="nopic">' + icon('tag') + '</span>') + (off >= 5 ? '<span class="off">-' + off + '%</span>' : '') + '</div>' +
-                '<h3 class="card-t"><a class="card-link" href="' + esc(href) + '"' + (ext ? ' target="_blank" rel="sponsored noopener"' : '') + '>' + esc(s.title) + (ext ? '<span class="sr-only"> (opens in a new tab)</span>' : '') + '</a></h3>' +
-                '<p class="card-price"><span class="tag">' + money(s.price) + '</span>' + (s.was ? ' <s class="was"><span class="sr-only">was </span>' + money(s.was) + '</s>' : '') + '</p>' +
-                '<p class="card-badges">' + (s.stores > 1 ? '<span class="chip chip-low">' + icon('check') + 'Lowest of ' + s.stores + ' stores</span>' : '') + (s.bestSeller ? '<span class="chip chip-top">#' + s.bestSeller.rank + ' best seller</span>' : '') + '</p>' +
-                '<p class="card-meta"><span class="card-store">' + esc(s.store) + '</span><span class="live">Live price</span></p>' +
-                '<a class="card-buy" href="' + esc(s.url) + '" target="_blank" rel="sponsored noopener">Get deal<span class="sr-only"> on ' + esc(s.title) + ' at ' + esc(s.store) + ' (opens in a new tab)</span>' + icon('out') + '</a>' +
-                '</article></li>';
+    var R = window.RR, $ = R.$;
+    var grid = $('#srgrid'); if (!grid) return;
+    var q = grid.getAttribute('data-q');
+    var fStore = $('#srstore'), fOff = $('#sroff'), fPrice = $('#srprice'), fSort = $('#srsort');
+    var clear = $('#srclear'), empty = $('#srempty');
+
+    function cards() { return Array.prototype.slice.call(grid.querySelectorAll('li.card:not(.sk-card)')); }
+    function storeOf(li) { var s = li.querySelector('.card-store'); return s ? s.textContent.trim() : ''; }
+
+    function stores() {
+        var n = {}, keep = fStore.value;
+        cards().forEach(function (li) { var s = storeOf(li); if (s) n[s] = (n[s] || 0) + 1; });
+        var names = Object.keys(n).sort(function (a, b) { return n[b] - n[a] || a.localeCompare(b); });
+        fStore.innerHTML = '<option value="">All stores</option>' + names.map(function (s) {
+            return '<option value="' + R.esc(s) + '">' + R.esc(s) + '</option>';
         }).join('');
-        done(res.length + ' item' + (res.length === 1 ? '' : 's') + ' at live prices. Tap one to compare every store.');
-    }).catch(function () {
-        grid.innerHTML = '';
-        done('We couldn’t reach the stores right now. Try again in a minute.');
-    });
+        fStore.value = names.indexOf(keep) >= 0 ? keep : '';
+    }
+
+    function apply(say) {
+        var list = cards(), st = fStore.value, off = Number(fOff.value), pr = Number(fPrice.value), so = fSort.value;
+        var num = function (li, k) { return Number(li.getAttribute('data-' + k)) || 0; };
+        list.sort(function (a, b) {
+            if (so === 'off') return num(b, 'off') - num(a, 'off') || num(a, 'i') - num(b, 'i');
+            if (so === 'low') return num(a, 'price') - num(b, 'price');
+            if (so === 'high') return num(b, 'price') - num(a, 'price');
+            return num(a, 'i') - num(b, 'i');
+        });
+        var shown = 0;
+        list.forEach(function (li) {
+            grid.appendChild(li);
+            var ok = (!st || storeOf(li) === st) && (!off || num(li, 'off') >= off) && (!pr || num(li, 'price') < pr);
+            li.hidden = !ok;
+            if (ok) shown++;
+        });
+        var busy = grid.hasAttribute('data-pending');
+        empty.hidden = shown > 0 || busy;
+        clear.hidden = !(st || off || pr);
+        if (say) R.announce(shown ? shown + ' result' + (shown === 1 ? '' : 's') + ' shown' + (busy ? ', more loading.' : '.') : busy ? 'No matches yet, more loading.' : 'No results match these filters.');
+        return shown;
+    }
+
+    function number() { cards().forEach(function (li, i) { if (!li.hasAttribute('data-i')) li.setAttribute('data-i', i); }); }
+
+    [fStore, fOff, fPrice, fSort].forEach(function (s) { s.addEventListener('change', function () { apply(true); }); });
+    function reset() { fStore.value = ''; fOff.value = '0'; fPrice.value = '0'; fSort.value = 'best'; apply(true); fStore.focus(); }
+    clear.addEventListener('click', reset);
+    $('#sremptyclear').addEventListener('click', reset);
+
+    number(); stores(); apply(false);
+
+    if (grid.hasAttribute('data-pending')) {
+        fetch('/api/search-cards?q=' + encodeURIComponent(q)).then(function (r) { if (!r.ok) throw new Error(r.status); return r.text(); }).catch(function () { return ''; }).then(function (html) {
+            Array.prototype.forEach.call(grid.querySelectorAll('.sk-card'), function (li) { li.remove(); });
+            grid.insertAdjacentHTML('beforeend', html);
+            grid.removeAttribute('data-pending');
+            var w = $('#srwait'); if (w) w.remove();
+            number(); stores();
+            var n = apply(false);
+            R.announce(n ? n + ' results shown.' : 'No results match. Try a shorter search or fewer filters.');
+        });
+    }
 })();

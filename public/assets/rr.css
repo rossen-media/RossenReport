@@ -549,3 +549,15 @@ html:has(.fbar) { scroll-padding-top: calc(var(--hdr) + 84px); }
 
 /* Search suggestions sit on their own layer so the tile videos under them can't flicker them. */
 .hsearch-pop { will-change: transform; transform: translateZ(0); }
+
+/* Search results: heading, then the filter row, then one grid. */
+.sr-head { margin-top: 4px; }
+#srgrid .card[hidden] { display: none; }
+/* Product page: Compare Prices fills the column beside the photo. */
+.compare-in { margin-top: 20px; padding: 0; border-radius: 0; background: none; box-shadow: none; }
+.cmp-h { margin: 0 0 10px; font: 800 1.5rem/1.1 var(--display); text-transform: uppercase; color: var(--navy); }
+/* Product page: a smaller photo column so the details beside it fill the row. */
+@media (min-width: 1001px) {
+    .pg-product .deal { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); align-items: start; }
+    .pg-product .deal-gal { position: sticky; top: calc(var(--hdr) + 16px); }
+}

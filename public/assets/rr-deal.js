@@ -108,10 +108,15 @@
             var t = '&t=' + encodeURIComponent(s.title.slice(0, 120));
             var href = s.upc ? '/product?upc=' + s.upc + t : s.asin ? '/product?asin=' + s.asin + t : s.url;
             var ext = !(s.upc || s.asin);
+            var off = s.was ? Math.round((1 - s.price / s.was) * 100) : 0;
+            var chips = (s.stores > 1 ? '<span class="chip chip-low">' + icon('check') + 'Lowest of ' + s.stores + ' stores</span>' : '') +
+                (s.bestSeller && s.bestSeller.rank <= 100 ? '<span class="chip chip-top">' + icon('trophy') + '#' + s.bestSeller.rank + ' best seller</span>' : '');
             return '<li class="card"><article class="card-in">' +
-                '<div class="card-pic">' + (s.image ? '<img src="' + esc(s.image) + '" alt="" loading="lazy" referrerpolicy="no-referrer">' : '<span class="nopic">' + icon('tag') + '</span>') + '</div>' +
+                '<div class="card-pic">' + (s.image ? '<img src="' + esc(s.image) + '" alt="" loading="lazy" referrerpolicy="no-referrer">' : '<span class="nopic">' + icon('tag') + '</span>') +
+                (off >= 5 ? '<span class="off"><span aria-hidden="true">-' + off + '%</span><span class="sr-only">' + off + '% off</span></span>' : '') + '</div>' +
                 '<h3 class="card-t"><a class="card-link" href="' + esc(href) + '"' + (ext ? ' target="_blank" rel="sponsored noopener"' : '') + '>' + esc(s.title) + (ext ? '<span class="sr-only"> (opens in a new tab)</span>' : '') + '</a></h3>' +
-                '<p class="card-price"><span class="tag">' + money(s.price) + '</span></p>' +
+                '<p class="card-price"><span class="tag">' + money(s.price) + '</span>' + (off >= 5 ? ' <s class="was"><span class="sr-only">was </span>' + money(s.was) + '</s>' : '') + '</p>' +
+                (chips ? '<p class="card-badges">' + chips + '</p>' : '') +
                 '<p class="card-meta"><span class="card-store">' + esc(s.store) + '</span></p>' +
                 '<a class="card-buy" href="' + esc(s.url) + '" target="_blank" rel="sponsored noopener">Get deal<span class="sr-only"> on ' + esc(s.title) + ' at ' + esc(s.store) + ' (opens in a new tab)</span>' + icon('out') + '</a>' +
                 '</article></li>';

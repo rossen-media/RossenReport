@@ -17,7 +17,10 @@
 
     // ── STATUS ANNOUNCEMENTS (one polite region, #rr-status, in the page from the start) ──
     var statusT;
+    // A page prerendered on hover runs before anyone sees it: hold timed things until it shows.
+    function whenShown(f) { if (document.prerendering) document.addEventListener('prerenderingchange', f, { once: true }); else f(); }
     function announce(msg, delay) {
+        if (document.prerendering) return whenShown(function () { announce(msg, delay); });
         var s = $('#rr-status'); if (!s) return;
         clearTimeout(statusT);
         statusT = setTimeout(function () { s.textContent = ''; setTimeout(function () { s.textContent = msg; }, 50); }, delay || 0);
@@ -165,7 +168,7 @@
         }
         var shown = false;
         function maybe() { if (!shown) { shown = true; show(); } }
-        setTimeout(maybe, 9000);
+        whenShown(function () { setTimeout(maybe, 9000); });
         window.addEventListener('scroll', function onS() {
             if (window.scrollY > window.innerHeight * 1.2) { window.removeEventListener('scroll', onS); setTimeout(maybe, 600); }
         }, { passive: true });
