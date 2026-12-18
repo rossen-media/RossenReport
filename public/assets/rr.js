@@ -99,7 +99,7 @@
                 if (paused || !seen.has(v)) v.pause();
                 else { var p = v.play(); if (p && p.catch) p.catch(function () {}); }
             });
-            if (btn) { btn.setAttribute('aria-pressed', String(paused)); btn.textContent = paused ? 'Play animations' : 'Pause animations'; }
+            if (btn) { btn.textContent = paused ? 'Play animations' : 'Pause animations'; }
         }
         vids.forEach(function (v) { v.removeAttribute('autoplay'); });
         if ('IntersectionObserver' in window) {
@@ -140,6 +140,7 @@
             if (c) close();
         });
         function show() {
+            var a = document.activeElement; if (a && a.matches('input, textarea, select, [contenteditable]')) return;
             if (dlg.open || document.querySelector('dialog[open]')) return;
             opener = document.activeElement;
             dlg.showModal();
