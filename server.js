@@ -115,13 +115,13 @@ app.use((req, res, next) => {
     res.setHeader('X-Robots-Tag', 'noindex, nofollow');
     // The team gets in through a private link (?preview=<SITE_PASSWORD>), which leaves a
     // year-long cookie. Everyone else sees a plain "coming soon" page: no password box.
-    const want = crypto.createHash('sha256').update(SITE_PASSWORD).digest('hex');
+    const want = crypto.createHmac('sha256', SITE_PASSWORD).update('rr-preview-cookie-v1').digest('hex');
     const same = v => { const x = Buffer.from(String(v || '')), y = Buffer.from(want); return x.length === y.length && crypto.timingSafeEqual(x, y); };
     const cookie = (/(?:^|;\s*)rr_preview=([a-f0-9]{64})/.exec(req.headers.cookie || '') || [])[1];
     if (same(cookie)) return next();
-    if (typeof req.query.preview === 'string' && same(crypto.createHash('sha256').update(req.query.preview).digest('hex'))) {
+    if (typeof req.query.preview === 'string' && same(crypto.createHmac('sha256', req.query.preview).update('rr-preview-cookie-v1').digest('hex'))) {
         res.setHeader('Set-Cookie', `rr_preview=${want}; Path=/; Max-Age=31536000; HttpOnly; Secure; SameSite=Lax`);
-        return res.redirect(302, req.path);
+        return res.redirect(302, '/' + req.path.replace(/^[\/\\]+/, ''));
     }
     res.status(503).type('html').send('<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex"><title>Rossen Reports</title></head><body style="margin:0;min-height:100vh;display:grid;place-items:center;background:#2458c6;color:#fff;font:700 1.25rem/1.4 system-ui,sans-serif;text-align:center;padding:24px"><div><p style="font-size:2rem;margin:0 0 8px">Rossen Reports</p><p style="margin:0;font-weight:500">Coming soon.</p></div></body></html>');
 });
