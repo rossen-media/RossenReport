@@ -658,6 +658,77 @@ p { text-wrap: pretty; }
     @keyframes vt-out { to { transform: translateX(30%); opacity: 0; } }
     @keyframes vt-in { from { transform: translateX(-100%); } }
 }
+
+/* ══ APP STYLE HOME (Dec 18): DealSeek's layout in the Rossen Deals app's look. Promo tiles,
+   category tiles, swipeable racks. Warm white dotted page, white rounded cards. ══ */
+.page-home .promo { padding: 24px 0 8px; }
+.promo-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 16px; }
+.tile { position: relative; display: block; overflow: hidden; border-radius: 24px; background: var(--brand-blue); color: #fff; text-decoration: none; box-shadow: var(--shadow-card); isolation: isolate; }
+.tile > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: 0; }
+.tile-text { position: relative; z-index: 2; display: flex; flex-direction: column; align-items: flex-start; gap: 6px; padding: 22px 24px; }
+.tile-h { margin: 0; font: 800 clamp(1.75rem, 2.6vw, 2.5rem)/.95 var(--font-display); text-transform: uppercase; letter-spacing: .01em; color: #fff; text-shadow: 0 2px 12px #0a2c6b66; max-width: 9em; }
+.tile-sub { margin: 0; font-weight: 700; font-size: 1.0625rem; color: #fff; text-shadow: 0 1px 8px #0a2c6b80; }
+.tile-tall { min-height: 520px; }
+.tile-tall::before { content: ""; position: absolute; inset: 0 0 35% 0; z-index: 1; background: linear-gradient(180deg, #0a2c6bcc 0%, #0a2c6b8c 50%, transparent 100%); pointer-events: none; }
+.tile-tall .tile-h { font-size: clamp(2.5rem, 4vw, 3.75rem); max-width: 7em; }
+.tile-tall .tile-btn { margin-top: 10px; background: var(--brand-yellow); color: var(--brand-navy); font-weight: 800; }
+.scene-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin: 0; padding: 0; list-style: none; }
+.scene-grid li { display: flex; }
+.tile-scene { flex: 1; min-height: 252px; }
+.tile-scene::before { content: ""; position: absolute; inset: 0; z-index: 1; background: linear-gradient(90deg, #0a2c6bc2 0%, #0a2c6b80 42%, transparent 68%); pointer-events: none; }
+.tile :focus-visible, .tile:focus-visible { outline-color: var(--brand-yellow); }
+.tile-scene > img { object-position: 70% 50%; }
+.tile-scene .tile-text { max-width: 60%; }
+.tile:hover .tile-h, .tile-scene:focus-visible .tile-h { text-decoration: underline; text-decoration-color: var(--brand-yellow); text-decoration-thickness: 4px; text-underline-offset: 6px; }
+.tile-scene:focus-visible { outline: 4px solid var(--brand-navy); outline-offset: 3px; }
+@media (prefers-reduced-motion: no-preference) {
+    .tile > img { animation: tile-zoom 4.5s ease-out 1 both; }
+    @keyframes tile-zoom { from { transform: scale(1); } to { transform: scale(1.06); } }
+}
+.cats { padding: 32px 0 8px; }
+@media (max-width: 860px) { html { scroll-padding-top: 150px; } }
+.cat-row { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 12px; margin: 18px 0 0; padding: 0; list-style: none; }
+.cat { display: flex; flex-direction: column; align-items: center; gap: 6px; height: 100%; padding: 12px 8px 14px; border-radius: 20px; background: #fff; box-shadow: var(--shadow-card); text-decoration: none; color: var(--ink); text-align: center; font-weight: 700; font-size: .9375rem; line-height: 1.2; }
+.cat img { width: 100%; max-width: 120px; height: auto; aspect-ratio: 1; object-fit: contain; }
+.cat:hover { box-shadow: 0 0 0 2px var(--brand-blue), var(--shadow-card); }
+.cat:hover span { color: var(--brand-blue); }
+.page-home .circular { padding-top: 40px; }
+.page-home .hd-head { align-items: flex-end; margin-bottom: 14px !important; }
+.page-home .hd-asof { font-size: .875rem; font-weight: 400; }
+.page-home .hd-all { display: none; }
+.steep { margin-top: 36px; }
+.top-list { counter-reset: rank; }
+.top-list .deal { position: relative; }
+.top-list .deal { counter-increment: rank; }
+.top-list .deal::before { content: counter(rank); position: absolute; z-index: 2; right: 10px; top: 10px; display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: var(--brand-navy); color: var(--brand-yellow); font: 800 1.125rem/1 var(--font-display); box-shadow: 0 2px 0 #0a2c6b33; }
+.steep-list { display: grid !important; grid-auto-flow: column !important; grid-auto-columns: minmax(200px, calc((100% - 5 * 12px) / 6)); grid-template-columns: none !important; gap: 12px; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; padding: 4px 2px 12px; margin: 0 -2px; }
+.steep-list .deal { scroll-snap-align: start; }
+@media (max-width: 1100px) {
+    .promo-grid { grid-template-columns: minmax(0, 1fr); }
+    .tile-tall { min-height: 0; aspect-ratio: 16 / 9; }
+    .tile-tall > img { object-position: 50% 75%; }
+    .cat-row { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+@media (max-width: 640px) {
+    .page-home .promo { padding-top: 14px; }
+    .promo-grid { gap: 12px; }
+    .tile-tall { aspect-ratio: 4 / 5; min-height: 0; }
+    .tile-tall > img { object-position: 50% 80%; }
+    .tile-text { padding: 16px 18px; }
+    /* app: scene cards scroll sideways and the next one peeks in */
+    .scene-grid { display: grid; grid-auto-flow: column; grid-template-columns: none; grid-auto-columns: 84%; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; margin: 0 calc(-1 * var(--gutter)); padding: 0 var(--gutter) 4px; scroll-padding: 0 var(--gutter); }
+    .scene-grid li { scroll-snap-align: start; }
+    .tile-scene { min-height: 190px; }
+    .cats { padding-top: 24px; }
+    .cat-row { display: grid; grid-auto-flow: column; grid-template-columns: none; grid-auto-columns: 30%; overflow-x: auto; margin: 14px calc(-1 * var(--gutter)) 0; padding: 0 var(--gutter) 8px; scroll-snap-type: x mandatory; scroll-padding: 0 var(--gutter); }
+    .cat-row li { scroll-snap-align: start; }
+    .cat { font-size: .875rem; }
+    .steep-list { grid-auto-columns: 44% !important; margin: 0 calc(-1 * var(--gutter)); padding: 4px var(--gutter) 12px; scroll-padding: 0 var(--gutter); }
+    .top-list .deal::before { width: 24px; height: 24px; font-size: .9375rem; right: 6px; top: 6px; }
+}
+
+/* the rest of the page's section titles: Big Shoulders like the app */
+.page-home .section h2.head-xl, .page-home .alerts-top h2, .page-home .compact h2 { font-family: var(--font-display) !important; font-weight: 800 !important; font-size: clamp(2rem, 3.4vw, 2.75rem) !important; line-height: 1 !important; letter-spacing: .005em !important; }
 </style>
 </head>
 <body class="page-home <!--BODY_CLASS-->">
@@ -665,23 +736,39 @@ p { text-wrap: pretty; }
 
 <main id="main" tabindex="-1">
 
-<section class="hero" id="home" aria-labelledby="heroTitle">
+<section class="promo" id="home" aria-labelledby="heroTitle">
+    <div class="wrap promo-grid">
+        <div class="tile tile-tall">
+            <img src="/assets/art/hero-tall.webp" alt="" width="900" height="1200" fetchpriority="high" decoding="async">
+            <div class="tile-text">
+                <h1 class="tile-h" id="heroTitle">Never Pay Full Price Again</h1>
+                <p class="tile-sub">Real price drops on Amazon, checked every hour.</p>
+                <a class="btn tile-btn" href="/deals">See Today’s Deals</a>
+            </div>
+        </div>
+        <h2 class="sr-only" id="shortcutsTitle">Deal shortcuts</h2>
+        <ul class="scene-grid" aria-labelledby="shortcutsTitle">
+            <li><a class="tile tile-scene" href="/deals?off=40"><img src="/assets/art/scene-crashing.webp" alt="" width="1316" height="740" loading="eager" decoding="async"><span class="tile-text"><span class="tile-h">Prices Crashing</span><span class="tile-sub">40% off or more</span></span></a></li>
+            <li><a class="tile tile-scene" href="/deals?price=25"><img src="/assets/art/scene-under.webp" alt="" width="1316" height="740" loading="eager" decoding="async"><span class="tile-text"><span class="tile-h">Under $25</span><span class="tile-sub">Small prices, real savings</span></span></a></li>
+            <li><a class="tile tile-scene" href="/deals?price=50"><img src="/assets/art/scene-gifts.webp" alt="" width="1316" height="740" loading="eager" decoding="async"><span class="tile-text"><span class="tile-h">Gifts Under $50</span><span class="tile-sub">Easy gifts that feel big</span></span></a></li>
+            <li><a class="tile tile-scene" href="/deals?sort=saved"><img src="/assets/art/scene-spotlight.webp" alt="" width="1316" height="740" loading="eager" decoding="async"><span class="tile-text"><span class="tile-h">Biggest Savings</span><span class="tile-sub">The most money off</span></span></a></li>
+        </ul>
+    </div>
+</section>
+
+<section class="cats" aria-labelledby="catsTitle">
     <div class="wrap">
-        <div>
-            <h1 class="head-xl" id="heroTitle">Never pay <span class="mark">full price</span> again.</h1>
-            <p class="hero-lede" id="heroTagline">Jeff Rossen tracks down the deals worth your money, plus the recalls and scams to watch for. Free.</p>
-            <p class="yt-ctas">
-                <a class="go" href="#latest">Watch the latest episode</a>
-            </p>
-            <h2 class="sr-only" id="seenLabel">As seen on</h2>
-            <ul class="seen" aria-labelledby="seenLabel"><li>NBC</li><li>TODAY</li><li>Dateline</li><li>Hearst</li></ul>
-        </div>
-        <div>
-            <figure class="anchor">
-                <img src="jeff-rossen-headshot.jpg" alt="Jeff Rossen" width="614" height="529">
-                <figcaption class="lower-third"><b>Jeff Rossen</b><span><span class="lt-text">Consumer journalist, <b>4.7M+</b> followers</span><span class="sr-only"> on YouTube, Facebook, Instagram and TikTok</span><span class="lt-icons" aria-hidden="true"><svg class="ico" aria-hidden="true" focusable="false"><use href="/assets/icons.svg#youtube"/></svg><svg class="ico" aria-hidden="true" focusable="false"><use href="/assets/icons.svg#facebook"/></svg><svg class="ico" aria-hidden="true" focusable="false"><use href="/assets/icons.svg#instagram"/></svg><svg class="ico" aria-hidden="true" focusable="false"><use href="/assets/icons.svg#tiktok"/></svg></span></span></figcaption>
-            </figure>
-        </div>
+        <h2 class="swipe" id="catsTitle">Shop by Category</h2>
+        <ul class="cat-row">
+            <li><a class="cat" href="/deals?cat=cat-smart-home-and-tech"><img src="/assets/art/cat-tech.webp" alt="" width="160" height="160" loading="lazy" decoding="async"><span>Smart Home & Tech</span></a></li>
+            <li><a class="cat" href="/deals?cat=cat-tvs-and-home-theater"><img src="/assets/art/cat-tv.webp" alt="" width="160" height="160" loading="lazy" decoding="async"><span>TVs & Home Theater</span></a></li>
+            <li><a class="cat" href="/deals?cat=cat-headphones-and-speakers"><img src="/assets/art/cat-audio.webp" alt="" width="160" height="160" loading="lazy" decoding="async"><span>Headphones & Speakers</span></a></li>
+            <li><a class="cat" href="/deals?cat=cat-small-appliances"><img src="/assets/art/cat-appliance.webp" alt="" width="160" height="160" loading="lazy" decoding="async"><span>Small Appliances</span></a></li>
+            <li><a class="cat" href="/deals?cat=cat-home"><img src="/assets/art/cat-home.webp" alt="" width="160" height="160" loading="lazy" decoding="async"><span>Home</span></a></li>
+            <li><a class="cat" href="/deals?cat=cat-beauty-and-personal-care"><img src="/assets/art/cat-beauty.webp" alt="" width="160" height="160" loading="lazy" decoding="async"><span>Beauty</span></a></li>
+            <li><a class="cat" href="/deals?cat=cat-clothing-and-footwear"><img src="/assets/art/cat-clothing.webp" alt="" width="160" height="160" loading="lazy" decoding="async"><span>Clothing & Shoes</span></a></li>
+            <li><a class="cat" href="/deals?cat=cat-toys-and-games"><img src="/assets/art/cat-toys.webp" alt="" width="160" height="160" loading="lazy" decoding="async"><span>Toys & Games</span></a></li>
+        </ul>
     </div>
 </section>
 
@@ -691,8 +778,8 @@ p { text-wrap: pretty; }
     <div class="wrap">
         <div class="deals-row" id="dealsRow">
         <div class="home-deals">
-            <div class="hd-head"><h2 class="head-xl" id="dealsTitle">Top deals right now</h2><p class="hd-asof"><!--HOME_ASOF--></p><a class="go" href="/deals">See all deals</a></div>
-            <ul class="list feat-list">
+            <div class="hd-head"><div><h2 class="swipe" id="dealsTitle">Top Deals Right Now</h2><p class="subline">Okay, these prices are actually good. <span class="hd-asof"><!--HOME_ASOF--></span></p></div><a class="see-all" href="/deals">See all<svg class="ico" aria-hidden="true" focusable="false"><use href="/assets/icons.svg#arrow"/></svg></a></div>
+            <ul class="list feat-list top-list" aria-labelledby="dealsTitle">
 <!--HOME_DEALS-->
             </ul>
             <a class="btn hd-all" href="/deals">See all deals</a>
@@ -705,6 +792,12 @@ p { text-wrap: pretty; }
                 </div>
             </div>
         </aside>
+        </div>
+        <div class="steep home-deals">
+            <div class="hd-head"><div><h2 class="swipe" id="steepTitle">Insane Discounts</h2><p class="subline">The deepest price cuts on the list.</p></div><a class="see-all" href="/deals?sort=off">See all<svg class="ico" aria-hidden="true" focusable="false"><use href="/assets/icons.svg#arrow"/></svg></a></div>
+            <ul class="list feat-list steep-list" aria-labelledby="steepTitle">
+<!--HOME_STEEP-->
+            </ul>
         </div>
         <div class="shops" id="shop" tabindex="-1">
             <span id="shopLabel">Shop with Jeff:</span>
@@ -753,7 +846,7 @@ p { text-wrap: pretty; }
 <section class="section alerts" id="alerts" tabindex="-1" aria-labelledby="alertsHeading">
     <div class="wrap">
         <div class="alerts-top">
-            <h2 class="head-xl" id="alertsHeading">Scam alerts and recalls</h2>
+            <h2 class="head-xl" id="alertsHeading">Scam Alerts and Recalls</h2>
             <div class="alert-filters" id="alertsFilters"></div>
         </div>
         <p class="alerts-status" id="alertsStatus" role="status">Loading the latest alerts…</p>
@@ -772,7 +865,7 @@ p { text-wrap: pretty; }
 <section class="section receipts" id="about" tabindex="-1" aria-labelledby="aboutTitle">
     <div class="wrap">
         <div>
-            <h2 class="head-xl" id="aboutTitle">He’s got the receipts.</h2>
+            <h2 class="head-xl" id="aboutTitle">He’s Got the Receipts</h2>
             <blockquote><p id="aboutQuoteText">“I’ll save you money by revealing the best deals, and exposing the worst scams, the stories that actually matter to your life.”</p></blockquote>
         </div>
         <div class="tape" role="group" aria-label="Jeff Rossen's career, printed as a receipt">

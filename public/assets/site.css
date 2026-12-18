@@ -1,17 +1,18 @@
 /* Rossen Reports: shared styles for every page (tokens, base, header, footer, buttons, icons).
    Page-specific styles stay inline in each page. Tokens are the Deals app style guide's. */
 :root {
-    --brand-blue: #0a58c1;
-    --brand-navy: #0b2c6b;
-    --brand-yellow: #ffd100;
-    --ink: #0a0f1a;
+    --brand-blue: #2458c6;       /* Rossen Blue (app brand guide, Dec 18) */
+    --brand-navy: #0a2c6b;       /* Leader Blue */
+    --brand-yellow: #ffd400;     /* Rossen Yellow */
+    --save-green: #16834b;       /* Savings Green: "% off" pills, white text 5.0:1 */
+    --ink: #171717;              /* Carbon */
     --subtext: #4a4f58;          /* on white 8.3:1, on the page gray 7.5:1 */
-    --page: #f2f2f5;
+    --page: #f6f5f0;             /* Warm White, with a faint dot pattern on body */
     --card: #ffffff;
     --chip: #e6e7ec;
     --line: #00000014;
-    --sale-red: #c41e2a;
-    --blue-tint: #0a58c11a;      /* brand-blue at 10%: chips off, missing-photo tiles */
+    --sale-red: #c92e36;         /* Alert Red: warnings and scams only */
+    --blue-tint: #2458c61a;      /* brand-blue at 10%: chips off, missing-photo tiles */
     --on-band: #ffffffeb;        /* white text on the band, secondary */
     --stripe: #ffffff12;         /* the band's diagonal line texture */
     --card-edge: #0b2c6b12;      /* 0.5px navy border at 7% */
@@ -24,10 +25,10 @@
     --space-xl: 24px;
     --space-xxl: 32px;
     --gutter: clamp(16px, 4vw, 32px);
-    --radius-card: 16px;
+    --radius-card: 20px;
     --radius-inner: 10px;
     --radius-pill: 999px;
-    --shadow-card: 0 1px 1px #0b2c6b0d, 0 6px 12px #0b2c6b12;
+    --shadow-card: 0 1px 2px #0a2c6b0f, 0 8px 20px #0a2c6b14;
     --shadow-sticker: 1px 3px 0 #0000002e;
     --tap-min: 44px;
     --button-height: 52px;
@@ -35,10 +36,11 @@
 }
 
 /* ── base ── */
+@font-face { font-family: "Big Shoulders Display"; font-style: normal; font-weight: 800; font-display: swap; src: url(/assets/fonts/big-shoulders-800.woff2) format("woff2"); }
 *, *::before, *::after { box-sizing: border-box; }
 [hidden] { display: none !important; }
 html, body { overflow-x: clip; }
-body { margin: 0; background: var(--page); color: var(--ink); font: 400 1.0625rem/1.5 var(--font-sans); -webkit-font-smoothing: antialiased; }
+body { margin: 0; background: var(--page) radial-gradient(#0a2c6b17 1px, transparent 1.6px) 0 0 / 22px 22px; color: var(--ink); font: 400 1.0625rem/1.5 var(--font-sans); -webkit-font-smoothing: antialiased; }
 a { color: inherit; }
 img { max-width: 100%; }
 main:focus { outline: none; }
@@ -62,27 +64,40 @@ main:focus { outline: none; }
     .btn:active { transform: scale(.98); opacity: .85; }
 }
 
-/* ── header ── */
-.mast { position: sticky; top: 0; z-index: 50; background: var(--card); border-bottom: 1px solid var(--line); }
-.mast .wrap { display: flex; align-items: center; gap: var(--space-xl); min-height: 64px; }
-.mast-logo { margin-right: auto; flex: none; }
+/* ── header: the app's Rossen Blue striped band. Logo, Jeff in a yellow ring, a big white search,
+   then the links and Subscribe. Phones: logo + Subscribe on top, Jeff + search below. ── */
+.mast { position: sticky; top: 0; z-index: 50; background: var(--brand-blue) repeating-linear-gradient(135deg, var(--stripe) 0 1.5px, transparent 1.5px 22px); color: var(--card); }
+.mast .wrap { display: flex; align-items: center; gap: var(--space-l); min-height: 72px; }
+.mast :focus-visible { outline-color: var(--brand-yellow); }
+.mast-logo { flex: none; }
 .mast-logo img { display: block; height: 44px; width: auto; }
-.mast nav { display: flex; gap: var(--space-xl); }
-.mast nav a { font-weight: 600; font-size: 1rem; text-decoration: none; padding: var(--space-m) 0; }
-.mast nav a:hover, .mast nav a[aria-current] { color: var(--brand-blue); }
-.mast nav a[aria-current] { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 6px; }
-.mast .btn { min-height: var(--tap-min); padding: 0 var(--space-l); font-size: 1rem; }
-/* phones: the masthead keeps the logo and Subscribe, and the other pages a Home button */
-@media (max-width: 640px) { .mast nav { display: none; } }
-@media (min-width: 641px) { .mast .btn-2 { display: none; } }
-/* very narrow windows: the logo and Subscribe are enough */
-@media (max-width: 340px) { .mast .btn-2 { display: none; } }
-.page-home .mast .btn-2 { display: none; }
-@media (max-width: 400px) {
-    .mast .wrap { gap: var(--space-m); }
-    .mast-logo img { height: 40px; }
-    .mast .btn { padding: 0 var(--space-m); }
+.mast-jeff { flex: none; width: 48px; height: 48px; border-radius: 50%; border: 3px solid var(--brand-yellow); object-fit: cover; background: var(--brand-navy); }
+.mast-search { position: relative; flex: 1 1 260px; max-width: 520px; }
+.mast-search .ico { position: absolute; left: 16px; top: 50%; width: 20px; height: 20px; margin-top: -10px; color: var(--brand-blue); pointer-events: none; }
+.mast-search input { width: 100%; height: 48px; padding: 0 16px 0 46px; border: 0; border-radius: var(--radius-pill); background: var(--card); color: var(--ink); font: 500 1.0625rem var(--font-sans); box-shadow: 0 2px 8px #0a2c6b33; }
+.mast-search input::placeholder { color: var(--subtext); opacity: 1; }
+.mast-search input:focus-visible { outline: 3px solid var(--brand-yellow); outline-offset: 2px; }
+.mast nav { display: flex; gap: var(--space-l); margin-left: auto; }
+.mast nav a { color: var(--card); font-weight: 700; font-size: 1rem; text-decoration: none; padding: var(--space-m) 2px; white-space: nowrap; }
+.mast nav a:hover, .mast nav a[aria-current] { text-decoration: underline; text-decoration-color: var(--brand-yellow); text-decoration-thickness: 3px; text-underline-offset: 8px; }
+.mast .btn { flex: none; min-height: var(--tap-min); padding: 0 var(--space-l); font-size: 1rem; }
+.mast .btn-2 { background: #ffffff26; color: var(--card); }
+.page-deals .mast-search { display: none; }   /* /deals has its own search, right under the band */
+.page-deals .mast nav { margin-left: auto; }
+@media (max-width: 1040px) { .mast nav { gap: var(--space-m); } .mast nav a[data-section="about"] { display: none; } }
+@media (max-width: 860px) {
+    .mast .wrap { flex-wrap: wrap; gap: var(--space-s) var(--space-m); padding-top: var(--space-s); padding-bottom: var(--space-m); }
+    .mast nav { display: none; }
+    .mast-logo { margin-right: auto; }
+    .mast .btn-yt { order: 2; }
+    .mast-jeff { order: 3; width: 44px; height: 44px; }
+    .mast-search { order: 4; flex: 1 1 calc(100% - 60px); max-width: none; }
+    .mast-search input { height: 44px; }
+    .page-deals .mast-jeff { display: none; }
 }
+@media (min-width: 861px) { .mast .btn-2 { display: none; } }
+.page-home .mast .btn-2 { display: none; }
+@media (max-width: 400px) { .mast-logo img { height: 38px; } .mast .btn { padding: 0 var(--space-m); } }
 @media (max-height: 500px) { .mast { position: static; } }
 @media print { .mast { position: static; } }
 
@@ -146,3 +161,39 @@ main:focus { outline: none; }
 .asof { font-size: .75rem; font-weight: 400; line-height: 1.3; color: var(--subtext); font-variant-numeric: tabular-nums; }
 .deal-price .asof { flex-basis: 100%; }
 .deal-num .ico { width: .95em; height: .95em; margin-right: 2px; vertical-align: -.12em; }
+
+/* ── APP-STYLE DEAL CARDS (Dec 18, from the Rossen Deals app): photo on white, a yellow price tag in
+   Big Shoulders, a green "% off" pill, the store in blue. Shared by the home rack and /deals; the
+   html body prefix outranks each page's own card rules. ── */
+:root { --tint: 0%; }
+html body .deal a { border-radius: var(--radius-card); padding: 12px; }
+html body .deal .deal-pic { order: 1; background: var(--card); }
+html body .deal .deal-pic img { mix-blend-mode: normal; }
+html body .deal .save { display: none; }
+html body .deal .deal-price { order: 2; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; margin-top: 10px; }
+html body .deal .deal-price .now { position: relative; display: inline-flex; align-items: center; padding: 2px 12px 0 22px; border-radius: 10px; background: var(--brand-yellow); color: var(--brand-navy); font: 800 1.625rem/1.15 var(--font-display); letter-spacing: .01em; transform: rotate(-2deg); box-shadow: 0 2px 0 #0a2c6b26; }
+html body .deal .deal-price .now::before { content: ""; position: absolute; left: 8px; top: 50%; width: 7px; height: 7px; margin-top: -3.5px; border-radius: 50%; background: var(--card); }
+html body .deal .deal-price .off { position: static; padding: 3px 10px; border-radius: var(--radius-pill); background: var(--save-green); color: var(--card); font-size: .875rem; font-weight: 800; }
+html body .deal .deal-price .was { flex-basis: 100%; font-size: .8125rem; color: var(--subtext); text-decoration: line-through; }
+html body .deal .deal-price .was::after { content: none; }
+html body .deal .deal-name { order: 3; margin-top: 8px; font-weight: 600; color: var(--ink); }
+html body .deal .deal-tags { order: 4; }
+html body .deal .pick { color: var(--brand-navy); }
+html body .deal .deal-store { order: 9; justify-content: flex-start; min-height: 0; margin-top: 6px; padding: 0; background: none; color: var(--brand-blue); font-weight: 800; letter-spacing: .02em; }
+html body .deal a:hover .deal-store { background: none; color: var(--brand-navy); text-decoration: underline; text-underline-offset: 3px; }
+html body .deal .deal-meta { order: 10; padding-top: 2px; }
+@media (max-width: 640px) {
+    html body .deal a { padding: 8px; border-radius: 14px; }
+    html body .deal .deal-price { margin-top: 6px; }
+    html body .deal .deal-price .now { padding: 1px 8px 0 16px; font-size: 1.25rem; border-radius: 8px; }
+    html body .deal .deal-price .now::before { left: 6px; width: 5px; height: 5px; margin-top: -2.5px; }
+    html body .deal .deal-price .off { position: absolute; left: 8px; top: 8px; padding: 2px 7px; font-size: .75rem; }
+    html body .deal .deal-price .was { display: none; }
+}
+
+/* ── HEADLINES (app): Title Case Big Shoulders with a slanted yellow highlighter swipe ── */
+.swipe { position: relative; display: inline-block; z-index: 0; margin: 0; font: 800 clamp(2rem, 3.4vw, 2.75rem)/1 var(--font-display); color: var(--ink); letter-spacing: .005em; text-transform: none; }
+.swipe::after { content: ""; position: absolute; z-index: -1; left: -6px; right: -6px; bottom: -.02em; height: .36em; border-radius: 6px; background: var(--brand-yellow); transform: skewX(-12deg) rotate(-1deg); }
+.subline { margin: 8px 0 0; color: var(--subtext); font-size: 1.0625rem; font-weight: 500; }
+.see-all { display: inline-flex; align-items: center; gap: 4px; min-height: var(--tap-min); color: var(--brand-blue); font-weight: 800; font-size: 1.0625rem; text-decoration: none; white-space: nowrap; }
+.see-all:hover { text-decoration: underline; text-underline-offset: 4px; }

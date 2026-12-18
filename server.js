@@ -147,7 +147,7 @@ const CSP = [
     // utt.impactcdn.com: Impact affiliate tracking (site verification, link rewriting, impressions)
     "script-src 'self' 'unsafe-inline' https://utt.impactcdn.com",
     "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
-    "font-src https://fonts.gstatic.com",
+    "font-src 'self' https://fonts.gstatic.com",
     "img-src 'self' data: https:",
     "frame-src https://www.youtube-nocookie.com",
     // https: because Impact's tracker reports to brand-specific tracking hosts
@@ -331,11 +331,11 @@ function renderDealsPage(doc, opts) {
     // One link per card. Read in order: name, price, was, saving, badges, store, new tab, then the
     // time the price was checked (Amazon requires it beside the price). The paid-link disclosure
     // sits under the grid and in the footer (owner, Dec 1); every link keeps rel="sponsored".
-    const tags = d => (d.top ? `<span class="pick">${icon('star')}Top pick</span>` : '') + (d.badge ? `<span class="badge">${escHtml(d.badge)}</span>` : '');
+    const tags = d => (d.top ? `<span class="pick">${icon('star')}Top deal</span>` : '') + (d.badge ? `<span class="badge">${escHtml(d.badge)}</span>` : '');
     const card = (x, cls, eager) => { const d = x.d; return `            <li class="deal${cls || ''}" data-num="${x.num}" data-asin="${escHtml(d.asin)}" data-price="${Number(d.price)}" data-off="${Number(d.off)}" data-saved="${saved(d)}" data-store="Amazon"${d.top ? ' data-top="1"' : ''} data-cat="${x.id}"><a href="${escHtml(d.url)}" target="_blank" rel="sponsored noopener">
                 <span class="deal-pic">${pic(d, eager)}${sticker(d)}</span>
                 <span class="deal-name">${escHtml(d.name)}</span>
-                <span class="deal-price"><span class="now">${money(d.price)}</span><span class="off">-${Number(d.off)}%</span><span class="was"><span class="sr-only">${escHtml(d.wasLabel || 'was')} </span>${money(d.was)}</span></span><span class="sr-only">, you save ${money(d.saved)}</span>
+                <span class="deal-price"><span class="now">${money(d.price)}</span><span class="off">${Number(d.off)}% off</span><span class="was"><span class="sr-only">${escHtml(d.wasLabel || 'was')} </span>${money(d.was)}</span></span><span class="sr-only">, you save ${money(d.saved)}</span>
                 <span class="deal-tags">${tags(d)}</span>
                 <span class="deal-store">Buy at Amazon${NEW_TAB}</span>
                 <span class="deal-meta"><span class="asof">as of ${asOfCard}</span></span>
@@ -350,7 +350,9 @@ ${all.map((x, n) => card(x, '', n < 2)).join('\n')}
     const perCat = {};
     const impulse = all.filter(x => Number(x.d.price) <= 50 && Number(x.d.off) >= 35 && (perCat[x.id] = (perCat[x.id] || 0) + 1) <= 2);
     const top = impulse.concat(all.filter(x => !impulse.includes(x))).slice(0, 6);
-    if (opts && opts.topOnly) return { cards: top.map((x, n) => card(x, ' feat', n < 2)).join('\n'), total: String(total), asOf };
+    // Second home rack, "Insane Discounts": the deepest percent off among the rest (owner, Dec 18).
+    const steep = all.filter(x => !top.includes(x)).sort((a, b) => Number(b.d.off) - Number(a.d.off) || a.num - b.num).slice(0, 8);
+    if (opts && opts.topOnly) return { cards: top.map((x, n) => card(x, ' feat', n < 2)).join('\n'), steep: steep.map(x => card(x, ' feat')).join('\n'), total: String(total), asOf };
     return fillDealsPage({
         CAT_OPTIONS: catOptions, DEALS: grid,
         DEAL_COUNT: String(total),
@@ -416,7 +418,7 @@ app.get(['/', '/index.html'], async (req, res, next) => {
             let t;
             try { t = renderDealsPage(doc, { topOnly: true }); }
             catch (e) { console.error('home deals:', e.message); t = renderDealsPage(null, { topOnly: true }); }
-            return html.replace('<!--HOME_DEALS-->', t.cards)
+            return html.replace('<!--HOME_DEALS-->', t.cards).replace('<!--HOME_STEEP-->', t.steep || '')
                 .replace('<!--HOME_ASOF-->', t.asOf ? 'Amazon prices as of ' + t.asOf : '')
                 .replace('<!--BODY_CLASS-->', doc ? '' : 'no-deals');
         }, doc ? doc.fetchedAt : 'none'));

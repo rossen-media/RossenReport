@@ -41,11 +41,11 @@ ul { padding: 0; list-style: none; }
 /* slim band: the brand blue with its diagonal lines and angled cut, title and freshness only */
 .band { background: var(--brand-blue) repeating-linear-gradient(135deg, var(--stripe) 0 1.5px, transparent 1.5px 22px); color: var(--card); padding: var(--space-m) 0 calc(var(--space-m) + 10px); clip-path: polygon(0 0, 100% 0, 100% calc(100% - 10px), 0 100%); }
 .band .wrap { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-xs) var(--space-l); }
-.band h1 { font: 700 clamp(1.375rem, 2.2vw, 1.75rem)/1.2 var(--font-sans); }
+.band h1 { font: 800 clamp(1.75rem, 3vw, 2.5rem)/1.05 var(--font-display); letter-spacing: .01em; }
 .verified { display: inline-flex; align-items: center; gap: 6px; padding: 4px 12px; border-radius: var(--radius-pill); background: #ffffff26; color: var(--card); font-size: .875rem; font-weight: 600; }
 
 /* one filter bar, stuck under the masthead */
-.finder { position: sticky; top: 64px; z-index: 40; background: var(--page); padding: 10px 0; border-bottom: 1px solid var(--line); }
+.finder { position: sticky; top: var(--mast-h, 72px); z-index: 40; background: var(--page); padding: 10px 0; border-bottom: 1px solid var(--line); }
 .finder-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-s); }
 .search { position: relative; flex: 1 1 140px; min-width: 140px; }
 .search input { width: 100%; min-height: var(--tap-min); padding: 0 var(--tap-min) 0 var(--space-l); font: 400 1rem var(--font-sans); color: var(--ink); background: var(--card); border: 1px solid var(--subtext); border-radius: var(--radius-pill); }
@@ -233,15 +233,25 @@ html:has(.sheet[open]) { overflow: hidden; }
     @keyframes vt-out { to { transform: translateX(-30%); opacity: 0; } }
     @keyframes vt-in { from { transform: translateX(100%); } }
 }
+
+/* ── category chips (app): white pills with a 3D icon, the selected one solid navy ── */
+.cats-bar ul { display: flex; gap: 10px; margin: 14px 0 0; padding: 2px 0 6px; list-style: none; overflow-x: auto; scrollbar-width: none; }
+.cats-bar ul::-webkit-scrollbar { display: none; }
+.cchip { display: inline-flex; align-items: center; gap: 8px; min-height: 48px; padding: 0 18px 0 10px; border: 0; border-radius: var(--radius-pill); background: var(--card); color: var(--ink); font: 700 1rem var(--font-sans); white-space: nowrap; box-shadow: var(--shadow-card); cursor: pointer; }
+.cchip[data-cat="all"] { padding: 0 20px; }
+.cchip img { width: 32px; height: 32px; border-radius: 50%; }
+.cchip:hover { box-shadow: 0 0 0 2px var(--brand-blue), var(--shadow-card); }
+.cchip[aria-pressed="true"] { background: var(--brand-navy); color: var(--card); }
+@media (max-width: 640px) { .cats-bar ul { margin: 10px calc(-1 * var(--gutter)) 0; padding: 2px var(--gutter) 6px; } .cchip { min-height: 44px; font-size: .9375rem; } }
 </style>
 </head>
-<body class="<!--BODY_CLASS-->">
+<body class="page-deals <!--BODY_CLASS-->">
 <!--INCLUDE:header-->
 
 <main id="main" tabindex="-1">
     <div class="band">
         <div class="wrap">
-            <h1>Today’s best Amazon deals</h1>
+            <h1>Today’s Best Amazon Deals</h1>
             <!--VERIFIED-->
         </div>
     </div>
@@ -268,7 +278,7 @@ html:has(.sheet[open]) { overflow: hidden; }
                     <select id="fOff"><option value="0">Any discount</option><option value="20">20%+ off</option><option value="40">40%+ off</option><option value="50">50%+ off</option></select></label>
                 <label class="ctl"><span class="ctl-lbl">Price</span>
                     <select id="fPrice"><option value="0">Any price</option><option value="25">Under $25</option><option value="50">Under $50</option><option value="100">Under $100</option></select></label>
-                <button type="button" class="toggle" id="pickChip" aria-pressed="false"><svg class="ico" aria-hidden="true" focusable="false"><use href="/assets/icons.svg#star"/></svg>Top picks</button>
+                <button type="button" class="toggle" id="pickChip" aria-pressed="false"><svg class="ico" aria-hidden="true" focusable="false"><use href="/assets/icons.svg#star"/></svg>Top deals</button>
                 <button type="button" class="toggle" id="savedChip" aria-pressed="false" hidden><svg class="ico" aria-hidden="true" focusable="false"><use href="/assets/icons.svg#heart"/></svg>Saved <span id="savedCount">0</span></button>
                 </div>
                 <label class="ctl ctl-sort"><span class="sort-lbl">Sort</span>
@@ -280,6 +290,19 @@ html:has(.sheet[open]) { overflow: hidden; }
                     </select></label>
             </div>
         </div>
+    </div>
+    <div class="wrap cats-bar" role="group" aria-label="Filter by category">
+        <ul>
+            <li><button type="button" class="cchip" data-cat="all" aria-pressed="true">All</button></li>
+            <li><button type="button" class="cchip" data-cat="cat-smart-home-and-tech" aria-pressed="false"><img src="/assets/art/cat-tech.webp" alt="" width="32" height="32">Smart Home & Tech</button></li>
+            <li><button type="button" class="cchip" data-cat="cat-tvs-and-home-theater" aria-pressed="false"><img src="/assets/art/cat-tv.webp" alt="" width="32" height="32">TVs</button></li>
+            <li><button type="button" class="cchip" data-cat="cat-headphones-and-speakers" aria-pressed="false"><img src="/assets/art/cat-audio.webp" alt="" width="32" height="32">Headphones</button></li>
+            <li><button type="button" class="cchip" data-cat="cat-small-appliances" aria-pressed="false"><img src="/assets/art/cat-appliance.webp" alt="" width="32" height="32">Appliances</button></li>
+            <li><button type="button" class="cchip" data-cat="cat-home" aria-pressed="false"><img src="/assets/art/cat-home.webp" alt="" width="32" height="32">Home</button></li>
+            <li><button type="button" class="cchip" data-cat="cat-beauty-and-personal-care" aria-pressed="false"><img src="/assets/art/cat-beauty.webp" alt="" width="32" height="32">Beauty</button></li>
+            <li><button type="button" class="cchip" data-cat="cat-clothing-and-footwear" aria-pressed="false"><img src="/assets/art/cat-clothing.webp" alt="" width="32" height="32">Clothing</button></li>
+            <li><button type="button" class="cchip" data-cat="cat-toys-and-games" aria-pressed="false"><img src="/assets/art/cat-toys.webp" alt="" width="32" height="32">Toys</button></li>
+        </ul>
     </div>
     <div class="wrap chips" id="chips" hidden></div>
     <p class="sr-only" id="dealStatus" role="status"></p>
@@ -357,7 +380,7 @@ html:has(.sheet[open]) { overflow: hidden; }
         var a = [];
         if (fCat.selectedIndex > 0) a.push([catName[fCat.value], function () { fCat.value = 'all'; }, fCat.value]);
         [fOff, fPrice].forEach(function (s) { if (s.selectedIndex > 0) a.push([s.options[s.selectedIndex].text, function () { s.selectedIndex = 0; }]); });
-        if (onlyPicks) a.push(['Top picks', function () { onlyPicks = false; pickChip.setAttribute('aria-pressed', 'false'); }]);
+        if (onlyPicks) a.push(['Top deals', function () { onlyPicks = false; pickChip.setAttribute('aria-pressed', 'false'); }]);
         if (onlySaved) a.push(['Saved', function () { onlySaved = false; savedChip.setAttribute('aria-pressed', 'false'); syncSaved(); }]);
         return a;
     }
@@ -479,6 +502,28 @@ html:has(.sheet[open]) { overflow: hidden; }
     clear.addEventListener('click', clearSearch);
     document.getElementById('emptyClear').addEventListener('click', reset);
     q.addEventListener('keydown', function (e) { if (e.key === 'Escape' && q.value) { e.preventDefault(); clearSearch(); } });
+
+    // Links from the home page tiles and the header search: /deals?q=…&cat=…&off=…&price=…&sort=…
+    // Only values the menus offer are taken.
+    var p = new URLSearchParams(location.search), any = false;
+    function take(sel, v) { if (v && Array.prototype.some.call(sel.options, function (o) { return o.value === v; })) { sel.value = v; any = true; } }
+    take(fCat, p.get('cat')); take(fOff, p.get('off')); take(fPrice, p.get('price')); take(sortSel, p.get('sort'));
+    if (p.get('q')) { q.value = p.get('q').slice(0, 80); any = true; }
+    if (any) apply(false);
+
+    // Category chips (app style): the same filter as the Category menu, one tap each.
+    var cchips = Array.prototype.slice.call(document.querySelectorAll('.cchip'));
+    cchips.forEach(function (b) {
+        if (b.dataset.cat !== 'all' && !Array.prototype.some.call(fCat.options, function (o) { return o.value === b.dataset.cat; })) b.parentNode.hidden = true;
+        b.addEventListener('click', function () { fCat.value = b.dataset.cat; fCat.dispatchEvent(new Event('change')); });
+    });
+    function syncChips() { cchips.forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.cat === fCat.value)); }); }
+    fCat.addEventListener('change', syncChips);
+    document.addEventListener('click', function () { setTimeout(syncChips, 0); });
+    syncChips();
+    // The masthead's height feeds the sticky filter bar's offset.
+    function mastH() { document.documentElement.style.setProperty('--mast-h', Math.round(mast.getBoundingClientRect().height) + 'px'); }
+    window.addEventListener('resize', mastH); mastH();
 })();
 </script>
 </body>
