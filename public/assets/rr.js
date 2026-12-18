@@ -84,36 +84,49 @@
         if (h >= 1) return 'Ends in ' + h + 'h ' + m + 'm';
         return 'Ends in ' + Math.max(1, m) + 'm';
     }
-    // Promo tile animations: looping clips like DealSeek's. Stopped for reduced
-    // motion, paused off-screen, and a visible Pause button (WCAG 2.2.2) whose
-    // choice is remembered.
+    // Promo tile animations. Only the big main tile loops; the others play once
+    // when they first scroll into view, then hold still, and replay on hover or
+    // keyboard focus. Off for reduced motion; a Pause button (WCAG 2.2.2) stops
+    // the loop and is remembered.
     (function () {
         var vids = $$('video.tile-bg'), btn = document.getElementById('animToggle');
         if (!vids.length) return;
-        var KEY = 'rr-anim-paused', paused = false;
+        var KEY = 'rr-anim-paused', paused = false, still = matchMedia('(prefers-reduced-motion: reduce)').matches;
         try { paused = localStorage.getItem(KEY) === '1'; } catch (e) {}
-        if (matchMedia('(prefers-reduced-motion: reduce)').matches) paused = true;
-        var seen = new Set();
+        if (still) paused = true;
+        var loopV = vids.filter(function (v) { return v.closest('.tile-hero'); })[0];
+        var visible = new Set(), played = new Set();
+        function go(v) { var p = v.play(); if (p && p.catch) p.catch(function () {}); }
         function sync() {
-            vids.forEach(function (v) {
-                if (paused || !seen.has(v)) v.pause();
-                else { var p = v.play(); if (p && p.catch) p.catch(function () {}); }
-            });
-            if (btn) { btn.textContent = paused ? 'Play animations' : 'Pause animations'; }
+            if (loopV) { if (paused || !visible.has(loopV)) loopV.pause(); else go(loopV); }
+            if (btn) btn.textContent = paused ? 'Play animations' : 'Pause animations';
         }
-        vids.forEach(function (v) { v.removeAttribute('autoplay'); });
+        vids.forEach(function (v) {
+            v.removeAttribute('autoplay');
+            if (v === loopV) return;
+            v.loop = false;
+            var tile = v.closest('.tile');
+            function replay() { if (!paused) { v.currentTime = 0; go(v); } }
+            tile.addEventListener('mouseenter', replay);
+            tile.addEventListener('focus', replay);
+        });
         if ('IntersectionObserver' in window) {
             var io = new IntersectionObserver(function (es) {
-                es.forEach(function (e) { if (e.isIntersecting) seen.add(e.target); else seen.delete(e.target); });
+                es.forEach(function (e) {
+                    var v = e.target;
+                    if (e.isIntersecting) visible.add(v); else visible.delete(v);
+                    if (v !== loopV && e.isIntersecting && !played.has(v) && !paused) { played.add(v); go(v); }
+                });
                 sync();
-            });
+            }, { threshold: 0.5 });
             vids.forEach(function (v) { io.observe(v); });
-        } else vids.forEach(function (v) { seen.add(v); });
+        } else vids.forEach(function (v) { visible.add(v); });
         if (btn) {
-            btn.hidden = false;
+            btn.hidden = !loopV || still;
             btn.addEventListener('click', function () {
                 paused = !paused;
                 try { localStorage.setItem(KEY, paused ? '1' : '0'); } catch (e) {}
+                if (paused) vids.forEach(function (v) { v.pause(); });
                 sync();
             });
         }
