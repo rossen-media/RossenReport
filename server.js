@@ -208,7 +208,7 @@ app.get('/robots.txt', (req, res) => {
 });
 app.get('/sitemap.xml', (req, res) => {
     res.type('application/xml').set('Cache-Control', 'public, max-age=3600, s-maxage=86400')
-        .send(`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n<url><loc>${SITE}/</loc><changefreq>daily</changefreq></url>\n<url><loc>${SITE}/deals</loc><changefreq>daily</changefreq><priority>1.0</priority></url>\n${['top-deals','over-50','under-25','ending-soon','lowest-prices'].map(x => `<url><loc>${SITE}/${x}</loc><changefreq>daily</changefreq></url>`).join('\n')}\n<url><loc>${SITE}/privacy</loc><changefreq>yearly</changefreq></url>\n</urlset>\n`);
+        .send(`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n<url><loc>${SITE}/</loc><changefreq>daily</changefreq></url>\n<url><loc>${SITE}/deals</loc><changefreq>daily</changefreq><priority>1.0</priority></url>\n${['top-deals','over-50','under-25','ending-soon','lowest-prices'].map(x => `<url><loc>${SITE}/${x}</loc><changefreq>daily</changefreq></url>`).join('\n')}\n<url><loc>${SITE}/privacy</loc><changefreq>yearly</changefreq></url><url><loc>${SITE}/terms</loc><changefreq>yearly</changefreq></url>\n</urlset>\n`);
 });
 // Browsers ask for /favicon.ico on their own; without this every visit 404s through the function.
 app.get('/favicon.ico', (req, res) => {
@@ -327,8 +327,13 @@ app.get('/search', wrap(async (req, res) => {
     const cat = await getCatalog();
     if (!cat) return noDeals(res, cat);
     const q = String(req.query.q || '').trim().slice(0, 100);
-    const html = views.layout({ title: (q ? `“${q}” deals` : 'Search deals') + ' | Rossen Reports', description: 'Search deals at every store.', cat, here: '/search',
-        bodyClass: 'pg-search', main: views.searchPage(cat, q), scripts: ['rr-search.js'] });
+    // Wait briefly for the stores so most searches arrive complete; slower ones finish in the browser.
+    const live = q && appApi.enabled() ? await Promise.race([
+        appApi.search(q).then(r => r.results).catch(() => []),
+        new Promise(r => setTimeout(() => r(null), 2500)),
+    ]) : null;
+    const html = views.layout({ title: (q ? `“${q}” deals` : 'Search deals') + ' | Rossen Reports', description: 'Search deals at every store.', cat, here: '/search', q,
+        bodyClass: 'pg-search', main: views.searchPage(cat, q, live), scripts: ['rr-search.js'] });
     res.set('X-Robots-Tag', 'noindex');
     q ? page(res, html) : page(res, memo('search', ver(cat), () => html));
 }));
@@ -340,17 +345,23 @@ app.get('/saved', wrap(async (req, res) => {
 }));
 
 // Privacy and affiliate disclosures, in the new layout.
-app.get(['/privacy', '/privacy/'], wrap(async (req, res) => {
-    const cat = await getCatalog();
-    const file = path.join(__dirname, 'privacy.html');
-    page(res, memo('privacy', ver(cat) + fs.statSync(file).mtimeMs, () => {
-        const src = fs.readFileSync(file, 'utf8');
-        const body = src.slice(src.indexOf('<article>'), src.indexOf('</article>') + 10);
-        return views.layout({ title: 'Privacy and disclosures | Rossen Reports', description: 'How Rossen Reports handles your information.', canonical: '/privacy',
-            cat, bodyClass: 'pg-privacy', main: `<div class="wrap prose">${body}</div>` });
-    }));
-}));
+// Privacy Policy and Terms of Use, in the site layout.
+function legalPage(name, title, description) {
+    return wrap(async (req, res) => {
+        const cat = await getCatalog();
+        const file = path.join(__dirname, name + '.html');
+        page(res, memo(name, ver(cat) + fs.statSync(file).mtimeMs, () => {
+            const src = fs.readFileSync(file, 'utf8');
+            const body = src.slice(src.indexOf('<article'), src.indexOf('</article>') + 10);
+            return views.layout({ title: title + ' | Rossen Reports', description, canonical: '/' + name,
+                cat, bodyClass: 'pg-legal', main: `<div class="wrap">${body}</div>` });
+        }));
+    });
+}
+app.get(['/privacy', '/privacy/'], legalPage('privacy', 'Privacy Policy', 'How Rossen Reports handles your information.'));
+app.get(['/terms', '/terms/'], legalPage('terms', 'Terms of Use', 'The terms for using Rossen Reports.'));
 app.get('/privacy.html', (req, res) => res.redirect(301, '/privacy'));
+app.get('/terms.html', (req, res) => res.redirect(301, '/terms'));
 
 // ── BROWSER DATA ──
 // The compact deal list: search suggestions and the Saved page.
@@ -364,6 +375,14 @@ app.get('/api/search', wrap(async (req, res) => {
     if (!appApi.enabled()) return res.status(503).json({ error: 'unavailable' });
     try { res.set('Cache-Control', LIVE_CACHE).json(await appApi.search(req.query.q)); }
     catch (e) { console.error('search:', e.message); res.status(502).set('Cache-Control', 'no-store').json({ error: 'search failed' }); }
+}));
+// The store results for a search, as ready-made cards (when the page didn't wait for them).
+app.get('/api/search-cards', wrap(async (req, res) => {
+    const cat = await getCatalog();
+    const q = String(req.query.q || '').trim().slice(0, 100);
+    if (!cat || !appApi.enabled() || q.length < 2) return res.status(400).type('html').send('');
+    try { res.set('Cache-Control', LIVE_CACHE).type('html').send(views.liveCards(cat, q, (await appApi.search(q)).results)); }
+    catch (e) { console.error('search-cards:', e.message); res.status(502).set('Cache-Control', 'no-store').type('html').send(''); }
 }));
 app.get('/api/compare', wrap(async (req, res) => {
     if (!appApi.enabled()) return res.status(503).json({ error: 'unavailable' });

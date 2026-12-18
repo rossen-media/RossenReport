@@ -2,7 +2,7 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "functions": {
     "api/index.js": {
-      "includeFiles": "{privacy.html,*.png,*.jpg,public/favicon-32.png}",
+      "includeFiles": "{privacy.html,terms.html,*.png,*.jpg,public/favicon-32.png}",
       "maxDuration": 60
     }
   },

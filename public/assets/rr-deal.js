@@ -41,11 +41,32 @@
             return '<li><button type="button" aria-current="' + (i === 0) + '" data-src="' + esc(u) + '"><img src="' + esc(u) + '" alt="" loading="lazy" referrerpolicy="no-referrer"><span class="sr-only">Photo ' + (i + 1) + ' of ' + Math.min(8, list.length) + '</span></button></li>';
         }).join('');
         thumbs.hidden = false;
+        var shown = list.slice(0, 8), at = 0, box = main.parentNode;
+        function go(i) {
+            at = (i + shown.length) % shown.length;
+            main.src = shown[at];
+            main.style.animation = 'none'; void main.offsetWidth; main.style.animation = '';
+            Array.prototype.forEach.call(thumbs.querySelectorAll('button'), function (x, k) { x.setAttribute('aria-current', k === at ? 'true' : 'false'); });
+            label(at);
+        }
         thumbs.addEventListener('click', function (e) {
             var b = e.target.closest('button'); if (!b) return;
-            main.src = b.getAttribute('data-src');
-            main.style.animation = 'none'; void main.offsetWidth; main.style.animation = '';
-            Array.prototype.forEach.call(thumbs.querySelectorAll('button'), function (x) { x.setAttribute('aria-current', x === b ? 'true' : 'false'); });
+            go(Array.prototype.indexOf.call(thumbs.querySelectorAll('button'), b));
+        });
+        // Arrows, a photo counter, and swipe on phones.
+        box.insertAdjacentHTML('beforeend', '<button type="button" class="gal-nav gal-prev" aria-label="Previous photo">' + icon('left') + '</button>' +
+            '<button type="button" class="gal-nav gal-next" aria-label="Next photo">' + icon('right') + '</button><span class="gal-count" aria-live="polite" aria-atomic="true"></span>');
+        var count = box.querySelector('.gal-count');
+        function label(i) { count.innerHTML = '<span aria-hidden="true">' + (i + 1) + ' / ' + shown.length + '</span><span class="sr-only">Photo ' + (i + 1) + ' of ' + shown.length + '</span>'; }
+        count.innerHTML = '<span aria-hidden="true">1 / ' + shown.length + '</span>';
+        box.querySelector('.gal-prev').addEventListener('click', function () { go(at - 1); });
+        box.querySelector('.gal-next').addEventListener('click', function () { go(at + 1); });
+        var x0 = null;
+        box.addEventListener('touchstart', function (e) { x0 = e.touches[0].clientX; }, { passive: true });
+        box.addEventListener('touchend', function (e) {
+            if (x0 === null) return;
+            var dx = e.changedTouches[0].clientX - x0; x0 = null;
+            if (Math.abs(dx) > 40) go(at + (dx < 0 ? 1 : -1));
         });
     }
 
