@@ -101,6 +101,26 @@ const wrap = fn => (req, res, next) => Promise.resolve(fn(req, res, next)).catch
 
 // ── MIDDLEWARE ──
 
+// ── PRIVATE PREVIEW GATE ──
+// While SITE_PASSWORD is set, every page asks for a password (browser sign-in
+// box, any username) and nothing is cached by the CDN or indexed by search
+// engines. Remove the env var in Vercel and redeploy to open the site.
+const SITE_PASSWORD = process.env.SITE_PASSWORD || '';
+app.use((req, res, next) => {
+    if (!SITE_PASSWORD || req.path.startsWith('/api/cron/')) return next();
+    // Force private, uncached responses for everything behind the gate.
+    const setHeader = res.setHeader.bind(res);
+    res.setHeader = (name, value) => setHeader(name, String(name).toLowerCase() === 'cache-control' ? 'private, no-store' : value);
+    res.setHeader('Cache-Control', 'private, no-store');
+    res.setHeader('X-Robots-Tag', 'noindex, nofollow');
+    const [scheme, encoded] = (req.headers.authorization || '').split(' ');
+    const given = scheme === 'Basic' && encoded ? Buffer.from(encoded, 'base64').toString().split(':').slice(1).join(':') : '';
+    const a = crypto.createHash('sha256').update(given).digest();
+    const b = crypto.createHash('sha256').update(SITE_PASSWORD).digest();
+    if (crypto.timingSafeEqual(a, b)) return next();
+    res.status(401).set('WWW-Authenticate', 'Basic realm="Rossen Reports preview", charset="UTF-8"').type('text/plain').send('This site is private for now.');
+});
+
 // ── CDN CACHING ──
 // Every request on Vercel runs this function, so without these headers each
 // visitor re-ran it for the page, every image and every feed. s-maxage lets
